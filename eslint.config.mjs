@@ -7,9 +7,8 @@ export default defineConfig([
   ...nextTypescript,
   globalIgnores([
     '.next/**',
+    'out/**',
     'node_modules/**',
-    'docs/qa/**',
-    'qa*.js',
     'next-env.d.ts',
   ]),
 ]);

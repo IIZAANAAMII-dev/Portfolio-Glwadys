@@ -17,8 +17,10 @@ Thumbs.db
 next-env.d.ts
 tsconfig.tsbuildinfo
 
-# QA : les captures de travail restent lisibles pendant le développement.
-# Seul un set curé de checkpoints est conservé à la fin (docs/qa/checkpoints/).
+# QA : captures et rapports de travail, jamais dans le dépôt.
 test-results/
 playwright-report/
 .playwright/
+/qa/
+/qa*.png
+/docs/qa/

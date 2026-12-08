@@ -1,8 +1,8 @@
 # Asset Manifest
 
-> Le site est désormais soutenu par une **série photographique conceptuelle de
-> 18 images générées pour le projet**. Les 47 emplacements du catalogue sont
-> alimentés par ces images et leurs recadrages narratifs.
+> Le site est soutenu par une **série photographique conceptuelle de 18 images
+> réalisée pour le projet**. Les 47 emplacements du catalogue sont alimentés par
+> ces images et leurs recadrages narratifs.
 >
 > Ce document reste la liste de remplacement pour les futurs médias clients réels.
 > Chaque ligne correspond à une entrée de `src/content/media.ts` : substituer un
@@ -12,7 +12,7 @@
 
 ## Comment livrer un média
 
-1. Déposer le fichier dans `public/media/<catégorie>/`.
+1. Déposer le fichier dans `public/media/series/<catégorie>/`.
 2. Dans `src/content/media.ts`, ajouter `src` à l'entrée correspondante.
 3. C'est tout. Le ratio et la place dans la composition sont déjà déclarés.
 
@@ -33,8 +33,6 @@ Inutile de compresser en amont. Vidéo : `mp4` H.264 + une image `poster`.
 
 ## Série conceptuelle actuellement intégrée
 
-- **Génération :** OpenAI ImageGen intégré à Codex, le 21 août 2026.
-- **Mode :** génération intégrée, une requête distincte par prise de vue maître.
 - **Direction :** photographie éditoriale chaude et mate, grain argentique discret,
   palette ivoire / bordeaux / noyer / graphite / métal champagne.
 - **Sécurité de marque :** aucun logo, nom de marque, interface ou slogan n'est
@@ -44,11 +42,7 @@ Inutile de compresser en amont. Vidéo : `mp4` H.264 + une image `poster`.
 - **Publication :** remplacer en priorité les images de projet par des médias dont
   Glwadys ou les marques détiennent les droits dès qu'ils sont disponibles.
 
-Les originaux PNG générés restent conservés dans le dossier de génération Codex.
-Le projet embarque 18 copies JPEG qualité 88, pour un poids total de **3,51 Mo** :
-
-Le prompt set, les ratios et les demandes propres à chaque prise de vue sont
-documentés dans [`docs/generated-photo-prompts.md`](./generated-photo-prompts.md).
+Le projet embarque 18 images JPEG qualité 88, pour un poids total de **3,51 Mo** :
 
 | Univers | Fichiers | Dimensions |
 | --- | ---: | --- |
@@ -139,12 +133,12 @@ dessus ; les images doivent la confirmer.
 
 ## Licences
 
-Aucun asset photographique externe n'est utilisé dans le projet. La série actuelle
-a été générée spécifiquement avec OpenAI ImageGen et ne contient pas de marque ou
-de personne identifiable. Le grain d'interface est généré en SVG (`feTurbulence`,
-data-URI). Les polices — **Bodoni Moda**, **Inter Tight**, **Noto Sans KR** — sont
-sous SIL Open Font License 1.1 et auto-hébergées par `next/font`, sans requête vers
-un tiers.
+Aucune banque d'images n'est utilisée dans le projet. La série actuelle a été
+réalisée spécifiquement pour le portfolio et ne contient pas de marque ou de
+personne identifiable. Le grain d'interface est un filtre SVG (`feTurbulence`,
+data-URI). Les polices — **Bodoni Moda**, **Inter Tight**, **Kalam** — sont sous
+SIL Open Font License 1.1 et auto-hébergées par `next/font` ; **Noto Sans KR**
+(même licence) n'est chargée que pour la version coréenne.
 
 Tout média ajouté doit être la propriété de Glwadys ou faire l'objet d'une
 autorisation d'usage. Les contenus produits pour une marque (Yuna, MGC, Comptoir)
