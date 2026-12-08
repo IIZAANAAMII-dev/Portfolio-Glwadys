@@ -1,0 +1,26 @@
+Skill folder   : cinematic-gsap-lenis-motion-system
+Part of        : Meng To pack (MengTo/Skills, agent-skills/web-design)
+Repository     : https://github.com/MengTo/Skills
+Path in repo   : agent-skills/web-design/cinematic-gsap-lenis-motion-system/
+Branch / commit: main @ 6f5ed48224e2ae56f5f9b18cbbd804dbfc233076 (commit date 2026-12-08)
+Pinned URL     : https://github.com/MengTo/Skills/tree/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/web-design/cinematic-gsap-lenis-motion-system
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 Meng To); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. Contains a setup code block `npm i gsap lenis` (both already installed; nothing to run). Caveats when applying: it hand-rolls splitWords()/splitLines() - prefer the SplitText plugin the project already registers; it puts `will-change: transform, opacity, filter` on every split word, which conflicts with the will-change discipline in animation-performance / better-motion; code is vanilla JS, wrap it in useGSAP with a scope.
+
+Not included:
+  Not saved: demo/ (HTML demo, PROMPT.md).
+
+Files saved (3):
+     1064  LICENSE
+      165  REFERENCES.md
+    17600  SKILL.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

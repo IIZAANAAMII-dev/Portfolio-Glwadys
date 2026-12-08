@@ -1,0 +1,25 @@
+Skill folder   : gsap-performance
+Part of        : GSAP official pack (greensock/gsap-skills)
+Repository     : https://github.com/greensock/gsap-skills
+Path in repo   : skills/gsap-performance/
+Branch / commit: main @ aed9cfd3277740755f6bfc1155c7aa645403b760 (commit date 2026-04-21)
+Pinned URL     : https://github.com/greensock/gsap-skills/tree/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-performance
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 GreenSock); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. No scripts, hooks or network instructions. Contains the standard setup lines `npm install gsap` / `npm install @gsap/react` (both already in the project; nothing to run).
+
+Not included:
+  Not saved: skills/gsap-frameworks (Vue/Svelte, not this stack).
+
+Files saved (2):
+     1066  LICENSE
+     4139  SKILL.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

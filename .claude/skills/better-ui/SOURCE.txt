@@ -1,0 +1,25 @@
+Skill folder   : better-ui
+Part of        : Jakub Krehel better-* pack (jakubkrehel/skills) - same author as the already-installed better-typography
+Repository     : https://github.com/jakubkrehel/skills
+Path in repo   : skills/better-ui/
+Branch / commit: main @ 185cb53a3035d48212cb9b553770400c89e249f3 (commit date 2026-12-08)
+Pinned URL     : https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/better-ui
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 Jakub Krehel); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. No scripts, hooks or network instructions. Examples show both plain CSS and Tailwind; use the CSS forms. agents/openai.yaml (Codex UI metadata) not saved.
+
+Files saved (5):
+     1069  LICENSE
+     5250  SKILL.md
+     3940  icons.md
+      921  reporting.md
+     3597  surfaces.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

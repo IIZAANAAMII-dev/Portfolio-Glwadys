@@ -1,0 +1,29 @@
+Skill folder   : better-accessibility
+Part of        : Jakub Krehel better-* pack (jakubkrehel/skills) - same author as the already-installed better-typography
+Repository     : https://github.com/jakubkrehel/skills
+Path in repo   : skills/better-accessibility/
+Branch / commit: main @ 185cb53a3035d48212cb9b553770400c89e249f3 (commit date 2026-12-08)
+Pinned URL     : https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/better-accessibility
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 Jakub Krehel); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. No scripts, hooks or network instructions. Examples show both plain CSS and Tailwind; use the CSS forms. agents/openai.yaml (Codex UI metadata) not saved.
+
+Files saved (9):
+     1069  LICENSE
+    10617  SKILL.md
+     6591  focus-and-keyboard.md
+     3628  forms.md
+     3385  hit-areas.md
+     2055  motion-and-zoom.md
+     1174  reporting.md
+     4450  screen-readers.md
+     4380  semantics-and-aria.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

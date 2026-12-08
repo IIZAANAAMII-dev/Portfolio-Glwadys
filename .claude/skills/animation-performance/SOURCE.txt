@@ -1,0 +1,22 @@
+Skill folder   : animation-performance
+Part of        : Emil Kowalski pack (emilkowalski/skills)
+Repository     : https://github.com/emilkowalski/skills
+Path in repo   : skills/animation-performance/
+Branch / commit: main @ f2a50de0df80919bea4a498af1c7d2b38bce5ebf (commit date 2026-12-02)
+Pinned URL     : https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/animation-performance
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 Emil Kowalski); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only; no scripts saved or needed. Every skill has a short 'Initial Response' rule (ask what to work on when invoked without context). Code samples are often Motion/Framer or Tailwind flavoured: apply the rules, translate the code to GSAP + CSS modules.
+
+Files saved (2):
+     1070  LICENSE
+    14002  SKILL.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

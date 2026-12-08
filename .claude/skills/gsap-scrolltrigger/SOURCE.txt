@@ -1,0 +1,25 @@
+Skill folder   : gsap-scrolltrigger
+Part of        : GSAP official pack (greensock/gsap-skills)
+Repository     : https://github.com/greensock/gsap-skills
+Path in repo   : skills/gsap-scrolltrigger/
+Branch / commit: main @ aed9cfd3277740755f6bfc1155c7aa645403b760 (commit date 2026-04-21)
+Pinned URL     : https://github.com/greensock/gsap-skills/tree/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-scrolltrigger
+Licence        : MIT (LICENSE at repo root, Copyright (c) 2026 GreenSock); copy saved as LICENSE
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. No scripts, hooks or network instructions. Contains the standard setup lines `npm install gsap` / `npm install @gsap/react` (both already in the project; nothing to run). Two defects in the upstream text, both checked on 2026-12-08: (1) line 235 of SKILL.md has the typo `Max.max(...)` in the containerAnimation example; it must be `Math.max(...)`. (2) Lines 61 and 279 say a LOWER refreshPriority is refreshed first; the GSAP 3.15.0 source (ScrollTrigger.js sort: `refreshPriority * -1e6 + start`) refreshes HIGHER values first. Prefer creating triggers in page order and avoid relying on the skill's wording for refreshPriority.
+
+Not included:
+  Not saved: skills/gsap-frameworks (Vue/Svelte, not this stack).
+
+Files saved (2):
+     1066  LICENSE
+    18390  SKILL.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.

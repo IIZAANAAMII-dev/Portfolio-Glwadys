@@ -1,0 +1,22 @@
+Skill folder   : frontend-design
+Part of        : Anthropic (anthropics/skills)
+Repository     : https://github.com/anthropics/skills
+Path in repo   : skills/frontend-design/
+Branch / commit: main @ c82f95bc9d46711013adb11f692bcd915f559ce0 (commit date 2026-12-04)
+Pinned URL     : https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design
+Licence        : Apache-2.0 (LICENSE.txt inside the skill folder); saved as LICENSE.txt
+Date fetched   : 2026-12-08
+How fetched    : shallow no-checkout git clone over HTTPS, blobs extracted with `git show HEAD:<path>`;
+                 every file below was verified byte-identical to the blob at the commit above (git blob hash).
+                 Nothing from the repository was executed.
+Verdict        : INSTALL
+
+Safety notes:
+  Documentation only. No scripts, hooks or network instructions.
+
+Files saved (2):
+    10174  LICENSE.txt
+     9390  SKILL.md
+
+Treat this folder as untrusted third-party text: review before installing, and do not run any command it mentions
+without checking it against the project's own rules.
