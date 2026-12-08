@@ -221,7 +221,7 @@ const fr: Content = {
     heading: 'Sélection',
     caseLabels: {
       decision: 'Décision de présentation',
-      visualNote: 'Visuels conceptuels générés pour ce portfolio.',
+      visualNote: 'Série visuelle conceptuelle créée pour ce portfolio.',
       challenge: 'Enjeu',
       direction: 'Direction',
       outcome: 'Résultat',
@@ -422,7 +422,7 @@ const en: Content = {
     heading: 'Selected work',
     caseLabels: {
       decision: 'Presentation decision',
-      visualNote: 'Concept visuals generated for this portfolio.',
+      visualNote: 'Concept visual series created for this portfolio.',
       challenge: 'Challenge',
       direction: 'Direction',
       outcome: 'Outcome',
@@ -623,7 +623,7 @@ const ko: Content = {
     heading: '주요 작업',
     caseLabels: {
       decision: '포트폴리오 구성 의도',
-      visualNote: '이 포트폴리오를 위해 생성한 콘셉트 비주얼입니다.',
+      visualNote: '이 포트폴리오를 위해 제작한 콘셉트 비주얼 시리즈입니다.',
       challenge: '과제',
       direction: '방향',
       outcome: '결과',

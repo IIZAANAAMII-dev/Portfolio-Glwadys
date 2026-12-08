@@ -101,7 +101,7 @@
   font-style: italic;
   font-weight: 400;
   line-height: 0.92;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.038em;
 }
 
 .handoffTitle > span {
@@ -184,7 +184,7 @@
   font-size: clamp(3rem, 5.3vw, 6.1rem);
   font-style: italic;
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   transition: color var(--dur-snap) var(--ease-move);
 }
 
@@ -325,7 +325,7 @@
   text-align: left;
   font-size: clamp(4.2rem, 7vw, 8rem);
   line-height: 0.89;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
 
 .chapter {
@@ -447,7 +447,7 @@
   color: var(--ink);
   font-size: clamp(3.6rem, 6.4vw, 7.5rem);
   line-height: 0.98;
-  letter-spacing: -0.046em;
+  letter-spacing: -0.04em;
   transition: color 500ms ease, transform 500ms var(--ease-reveal);
   text-wrap: balance;
 }

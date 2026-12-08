@@ -93,7 +93,7 @@
   font-style: italic;
   font-weight: 400;
   line-height: 0.92;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.038em;
 }
 
 .manifestoLine > span {
@@ -255,7 +255,7 @@
   font-size: min(10cqi, 12.5svh);
   font-style: italic;
   line-height: 1.16;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   color: var(--rich-wine);
 }
 
@@ -271,7 +271,7 @@
      of the sheet once Bodoni has loaded; 21cqi is the pre-font estimate. */
   font-size: min(var(--family-fit, 21cqi), var(--family-cap, 30svh));
   line-height: 0.86;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);

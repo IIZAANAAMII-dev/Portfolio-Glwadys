@@ -73,7 +73,7 @@
   font-weight: 400;
   font-size: clamp(2.6rem, 4.8vw, 5.6rem);
   line-height: 0.9;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
@@ -210,7 +210,7 @@
   font-weight: 400;
   font-size: clamp(3rem, 6.4vw, 7.6rem);
   line-height: 0.88;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
 .backMask {
@@ -552,7 +552,7 @@
     font-weight: 400;
     font-size: clamp(1.8rem, 8.6vw, 2.6rem);
     line-height: 0.95;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   .mobileOnly {

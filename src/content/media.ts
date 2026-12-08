@@ -64,25 +64,25 @@ function item(
   return { id, role, ratio, tone, ...extra };
 }
 
-function generated(
+function photo(
   path: string,
   alt: Record<Locale, string>,
   focus = '50% 50%',
 ): Partial<MediaItem> {
   return {
-    src: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/media/generated/${path}`,
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/media/series/${path}`,
     alt,
     focus,
   };
 }
 
 /**
- * Série photographique conceptuelle générée pour le portfolio.
+ * Série photographique conceptuelle du portfolio.
  * Les mêmes prises de vue réapparaissent volontairement dans le téléphone,
  * l'immersion et le parcours pour assurer la continuité narrative.
  */
 const PHOTO = {
-  heroVertical: generated(
+  heroVertical: photo(
     'editorial/hero-vertical.jpg',
     {
       fr: 'Nature morte éditoriale avec bague argentée, papiers ivoire et ruban bordeaux.',
@@ -91,17 +91,17 @@ const PHOTO = {
     },
     '50% 56%',
   ),
-  heroFrame: generated('editorial/hero-frame.jpg', {
+  heroFrame: photo('editorial/hero-frame.jpg', {
     fr: 'Table de direction créative avec tirage, pince métallique et papiers bordeaux.',
     en: 'Creative direction table with a print, metal clip and burgundy papers.',
     ko: '인화 사진, 금속 클립, 버건디 종이가 놓인 크리에이티브 디렉션 테이블.',
   }),
-  socialCampaign: generated('social/social-campaign.jpg', {
+  socialCampaign: photo('social/social-campaign.jpg', {
     fr: 'Deux mains organisent des tirages pour une production de contenu.',
     en: 'Two hands arrange photographic prints for a content production.',
     ko: '콘텐츠 제작을 위해 두 손이 인화 사진을 정리하는 모습.',
   }),
-  socialReel: generated(
+  socialReel: photo(
     'social/social-reel.jpg',
     {
       fr: 'Femme de dos marchant vers la mer à Marseille, foulard bordeaux au vent.',
@@ -110,7 +110,7 @@ const PHOTO = {
     },
     '50% 46%',
   ),
-  socialPortal: generated(
+  socialPortal: photo(
     'social/social-portal-v2.jpg',
     {
       fr: 'Femme en manteau sombre et foulard bordeaux marchant vers la mer à Marseille.',
@@ -119,12 +119,12 @@ const PHOTO = {
     },
     '32% 50%',
   ),
-  socialObject: generated('social/social-object.jpg', {
+  socialObject: photo('social/social-object.jpg', {
     fr: 'Appareil photo noir, planche contact et crayon bordeaux sur papier ivoire.',
     en: 'Black camera, contact sheet and burgundy pencil on ivory paper.',
     ko: '아이보리 종이 위의 검은 카메라, 콘택트 시트, 버건디 연필.',
   }),
-  socialCommunity: generated(
+  socialCommunity: photo(
     'social/social-community.jpg',
     {
       fr: 'Quatre femmes collaborent autour d’une table de création baignée de lumière.',
@@ -133,7 +133,7 @@ const PHOTO = {
     },
     '50% 44%',
   ),
-  creativeDirector: generated(
+  creativeDirector: photo(
     'social/creative-director-studio-v2.jpg',
     {
       fr: 'Directrice créative composant un mur d’images dans un atelier marseillais.',
@@ -142,7 +142,7 @@ const PHOTO = {
     },
     '52% 50%',
   ),
-  editorialTools: generated(
+  editorialTools: photo(
     'social/editorial-tools-detail-v2.jpg',
     {
       fr: 'Crayon bordeaux, règle de cadrage, fil et papiers ivoire sur une table sombre.',
@@ -151,7 +151,7 @@ const PHOTO = {
     },
     '50% 52%',
   ),
-  contactEditorial: generated(
+  contactEditorial: photo(
     'process/contact-sheet-editorial-v2.jpg',
     {
       fr: 'Deux mains sélectionnent une planche-contact et des épreuves translucides.',
@@ -160,12 +160,12 @@ const PHOTO = {
     },
     '50% 50%',
   ),
-  moodboard: generated('process/moodboard.jpg', {
+  moodboard: photo('process/moodboard.jpg', {
     fr: 'Moodboard tactile composé de tirages, papiers, nuances bordeaux et règle métallique.',
     en: 'Tactile moodboard of prints, papers, burgundy swatches and a metal ruler.',
     ko: '인화 사진, 종이, 버건디 색상표, 금속 자로 구성한 촉각적인 무드보드.',
   }),
-  planning: generated(
+  planning: photo(
     'process/planning.jpg',
     {
       fr: 'Main annotant au crayon une grille de planification éditoriale sur papier.',
@@ -174,7 +174,7 @@ const PHOTO = {
     },
     '50% 54%',
   ),
-  yunaMacro: generated(
+  yunaMacro: photo(
     'yuna/yuna-macro.jpg',
     {
       fr: 'Macro d’une boucle d’oreille argentée sculpturale posée sur du velours graphite.',
@@ -183,12 +183,12 @@ const PHOTO = {
     },
     '50% 53%',
   ),
-  yunaProduct: generated('yuna/yuna-product.jpg', {
+  yunaProduct: photo('yuna/yuna-product.jpg', {
     fr: 'Pendentif argenté présenté sur un carré de papier ivoire texturé.',
     en: 'Silver pendant displayed on a square of textured ivory paper.',
     ko: '질감 있는 아이보리 종이 위에 놓인 은색 펜던트.',
   }),
-  yunaSocial: generated(
+  yunaSocial: photo(
     'yuna/yuna-social.jpg',
     {
       fr: 'Main portant une bague argentée sculpturale dans une lumière chaude et discrète.',
@@ -197,7 +197,7 @@ const PHOTO = {
     },
     '50% 57%',
   ),
-  yunaCampaign: generated(
+  yunaCampaign: photo(
     'yuna/yuna-campaign-v2.jpg',
     {
       fr: 'Geste éditorial autour d’une bague et d’un pendentif argentés sculpturaux.',
@@ -206,7 +206,7 @@ const PHOTO = {
     },
     '50% 46%',
   ),
-  mgcCommunity: generated(
+  mgcCommunity: photo(
     'mgc/mgc-community.jpg',
     {
       fr: 'Cinq femmes échangent et rient autour d’une table dans une cour marseillaise.',
@@ -215,12 +215,12 @@ const PHOTO = {
     },
     '50% 42%',
   ),
-  mgcEvent: generated('mgc/mgc-event.jpg', {
+  mgcEvent: photo('mgc/mgc-event.jpg', {
     fr: 'Préparation d’une rencontre créative autour d’une longue table à la tombée du jour.',
     en: 'A creative gathering being prepared around a long table at dusk.',
     ko: '해 질 무렵 긴 테이블에서 창작 모임을 준비하는 장면.',
   }),
-  mgcUgc: generated(
+  mgcUgc: photo(
     'mgc/mgc-ugc.jpg',
     {
       fr: 'Deux femmes assises sur des marches découvrent ensemble des tirages photographiques.',
@@ -229,12 +229,12 @@ const PHOTO = {
     },
     '50% 43%',
   ),
-  mgcShared: generated('mgc/mgc-shared.jpg', {
+  mgcShared: photo('mgc/mgc-shared.jpg', {
     fr: 'Papiers ivoire et ruban bordeaux traversés par des reflets d’eau.',
     en: 'Ivory papers and burgundy ribbon crossed by moving water reflections.',
     ko: '물결 빛이 스치는 아이보리 종이와 버건디 리본.',
   }),
-  mgcEditorialWall: generated(
+  mgcEditorialWall: photo(
     'mgc/mgc-editorial-wall-v2.jpg',
     {
       fr: 'Cinq femmes composent ensemble un mur photographique dans une cour marseillaise.',
@@ -243,7 +243,7 @@ const PHOTO = {
     },
     '58% 48%',
   ),
-  comptoirTexture: generated(
+  comptoirTexture: photo(
     'comptoir/comptoir-texture.jpg',
     {
       fr: 'Macro de chocolat noir, poudre de cacao, papier bordeaux et bois ancien.',
@@ -252,7 +252,7 @@ const PHOTO = {
     },
     '64% 48%',
   ),
-  comptoirProduct: generated(
+  comptoirProduct: photo(
     'comptoir/comptoir-product.jpg',
     {
       fr: 'Tablette de chocolat artisanale emballée de papier ivoire et d’une bande bordeaux.',
@@ -261,12 +261,12 @@ const PHOTO = {
     },
     '50% 55%',
   ),
-  comptoirShop: generated('comptoir/comptoir-shop.jpg', {
+  comptoirShop: photo('comptoir/comptoir-shop.jpg', {
     fr: 'Table de merchandising avec chocolats, bocaux et papiers dans une épicerie chaleureuse.',
     en: 'Merchandising table with chocolate, jars and papers in a warm gourmet shop.',
     ko: '따뜻한 식료품점의 초콜릿, 유리병, 종이로 꾸민 상품 진열대.',
   }),
-  comptoirCraft: generated(
+  comptoirCraft: photo(
     'comptoir/comptoir-craft-v2.jpg',
     {
       fr: 'Mains enveloppant une tablette de chocolat artisanal de papier ivoire et bordeaux.',
@@ -275,7 +275,7 @@ const PHOTO = {
     },
     '61% 50%',
   ),
-  portfolioThread: generated(
+  portfolioThread: photo(
     'finale/portfolio-thread-v2.jpg',
     {
       fr: 'Folio d’archives reliant trois tirages photographiques par un fil bordeaux.',

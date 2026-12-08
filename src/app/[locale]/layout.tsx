@@ -8,10 +8,10 @@ import { CustomCursor } from '@/shell/CustomCursor';
 import { Grain } from '@/shell/Grain';
 import { SmoothScroll } from '@/shell/SmoothScroll';
 
+import { fontVariables, KOREAN_FONT_CSS } from '../fonts';
+
 import '@/styles/tokens.css';
 import '@/styles/base.css';
-
-/* Polices définies en CSS ; évite la dépendance réseau de next/font pendant le build CI. */
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -57,7 +57,13 @@ export default async function LocaleLayout({
   const content = getContent(typed);
 
   return (
-    <html lang={htmlLang[typed]} suppressHydrationWarning>
+    <html lang={htmlLang[typed]} className={fontVariables} suppressHydrationWarning>
+      {typed === 'ko' && (
+        <head>
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+          <link rel="stylesheet" href={KOREAN_FONT_CSS} />
+        </head>
+      )}
       <body data-locale={typed} suppressHydrationWarning>
         <a className="skip-link" href="#main">
           {content.a11y.skipToContent}

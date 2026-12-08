@@ -424,7 +424,7 @@
   font-weight: 400;
   font-size: clamp(4.4rem, 14vw, 16rem);
   line-height: 0.8;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.022em;
   white-space: nowrap;
   color: var(--ivory);
   /* Pas de mix-blend : une différence sur le voile vin produit du vert
@@ -483,7 +483,7 @@
   font-weight: 400;
   font-size: clamp(3rem, 9vw, 10rem);
   line-height: 0.88;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: var(--ivory);
   text-wrap: balance;
   max-width: 11ch;
@@ -509,7 +509,7 @@
   font-weight: 400;
   font-size: clamp(2.6rem, 6vw, 6.4rem);
   line-height: 0.9;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--ivory);
 }
 
@@ -589,7 +589,7 @@
   font-weight: 400;
   font-size: clamp(3rem, 6.2vw, 7.4rem);
   line-height: 0.9;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: var(--ivory);
 }
 
@@ -675,7 +675,7 @@
   font-weight: 400;
   font-size: clamp(3rem, 9vw, 10rem);
   line-height: 0.86;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: var(--ivory);
 }
 
@@ -916,7 +916,7 @@
     font-weight: 400;
     font-size: clamp(3.6rem, 13vw, 12rem);
     line-height: 0.82;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.022em;
   }
 
   .reducedName span:last-child { justify-self: end; }

@@ -54,19 +54,19 @@
   --text-muted: rgb(var(--on-surface-rgb) / 0.72);
   --text-faint: rgb(var(--on-surface-rgb) / 0.5);
 
-  /* Font stacks robustes : la version Web charge en CSS si disponible,
-     sinon Georgia/Arial/Polices systeme conservent une lecture propre. */
-  --font-bodoni: 'Bodoni Moda', Didot, 'Times New Roman', Georgia, serif;
-  --font-inter-tight: 'Inter Tight', Arial, Helvetica, sans-serif;
-  --font-kalam: 'Kalam', 'Segoe Print', cursive;
-  --font-noto-kr: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* Les familles --font-bodoni / --font-inter-tight / --font-kalam sont
+     posées sur <html> par next/font (src/app/fonts.ts) : fichiers auto-hébergés,
+     préchargés, avec un fallback aux métriques ajustées. Elles ne sont PAS
+     redéclarées ici, sinon :root et la classe de next/font se disputeraient la
+     même variable. Le coréen reste servi par le CDN, pour /ko uniquement. */
+  --font-noto-kr: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
   /* ---------- TYPOGRAPHIE ----------
      Rapport monument/micro ≈ 28:1. C'est ce contraste qui produit le luxe. */
-  --font-display: var(--font-bodoni), 'Bodoni Moda', 'Didot', Georgia, serif;
-  --font-sans: var(--font-inter-tight), 'Inter Tight', system-ui, sans-serif;
-  --font-hand: var(--font-kalam), 'Segoe Print', 'Bradley Hand', cursive;
-  --font-kr: var(--font-noto-kr), var(--font-inter-tight), system-ui, sans-serif;
+  --font-display: var(--font-bodoni, 'Bodoni Moda'), 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-sans: var(--font-inter-tight, 'Inter Tight'), 'Helvetica Neue', system-ui, sans-serif;
+  --font-hand: var(--font-kalam, 'Kalam'), 'Segoe Print', 'Bradley Hand', cursive;
+  --font-kr: var(--font-noto-kr), var(--font-inter-tight, 'Inter Tight'), system-ui, sans-serif;
 
   /* 13vw et non 17 : à 17vw un mot de 7 lettres occupe toute la largeur et
      écrase la bande centrale. Vérifié en capture. */
@@ -85,9 +85,9 @@
   --lh-body: 1.55;
   --lh-meta: 1.2;
 
-  --tr-monument: -0.045em;
-  --tr-display: -0.03em;
-  --tr-title: -0.02em;
+  --tr-monument: -0.03em;
+  --tr-display: -0.02em;
+  --tr-title: -0.014em;
   --tr-lead: -0.01em;
   --tr-meta: 0.14em;
   --tr-micro: 0.18em;
