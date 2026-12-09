@@ -261,7 +261,7 @@
     grid-column: 2;
     width: auto;
     text-align: left;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     letter-spacing: 0.035em;
     opacity: 0.8;
   }
@@ -357,7 +357,7 @@
   display: block;
   font-family: var(--font-sans);
   text-transform: uppercase;
-  font-size: clamp(0.65rem, 0.85vw, 0.85rem);
+  font-size: clamp(0.6875rem, 0.85vw, 0.85rem);
   letter-spacing: 0.16em;
 }
 
@@ -516,7 +516,7 @@
 
   .catalogueEdition,
   .catalogueCaption {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .catalogueEdition {
@@ -535,7 +535,7 @@
   .catalogueFraction {
     display: inline-block;
     margin: 0 0 0 0.9rem;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     vertical-align: baseline;
   }
 
@@ -574,7 +574,7 @@
   }
 
   .index {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
 
   .term {

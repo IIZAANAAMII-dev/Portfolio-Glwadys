@@ -169,6 +169,16 @@
   :root {
     --t-micro: 0.75rem;
     --tr-micro: 0.115em;
+    /* Largeur du tirage Yuna au raccord carnet → projets : une seule valeur
+       pour ses jumeaux (preuves du carnet, cadre figé, image de projet). */
+    --proof-w: min(54vw, 23rem);
+  }
+}
+
+/* 320 px : un tirage un peu plus étroit laisse respirer la phrase du dessous. */
+@media (max-width: 359px) {
+  :root {
+    --proof-w: 52vw;
   }
 }
 

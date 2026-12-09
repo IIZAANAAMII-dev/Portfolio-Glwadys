@@ -115,7 +115,7 @@
   position: absolute;
   left: 0.3rem;
   bottom: 0.25rem;
-  font-size: 0.55rem;
+  font-size: 0.6875rem;
   color: var(--champagne);
 }
 
@@ -288,7 +288,7 @@
   position: absolute;
   left: 5cqw;
   top: 8cqh;
-  width: 28cqw;
+  width: min(28cqw, calc((57.7cqh - 2.35rem) * 0.8));
   aspect-ratio: 4 / 5;
   margin: 0;
 }
@@ -301,10 +301,11 @@
 
 .entryPrint img { filter: none; }
 
+/* Posé sur la règle de marge du feuillet (::after, à 10 % du bas). */
 .entryFolio {
   position: absolute;
   left: 5cqw;
-  top: 65cqh;
+  bottom: calc(7.3cqh + 0.45rem);
   color: var(--rich-wine);
 }
 
@@ -424,6 +425,11 @@
   color: var(--rich-wine);
 }
 
+/* Le tampon tient sur une ligne, comme son jumeau dans les projets. */
+.proofStamp {
+  white-space: nowrap;
+}
+
 .evidenceCrop,
 .proofCrop {
   position: absolute;
@@ -533,6 +539,9 @@
   .front {
     border: 1px solid var(--paper-edge);
     background: var(--ivory);
+    /* Même tirage que le NotebookFrame mobile : centré (le feuillet commence à
+       6cqw), plafonné en hauteur. */
+    --print-w: min(64cqw, calc((48.2cqh - 2.5rem) * 0.8));
   }
 
   .front::before {
@@ -545,15 +554,15 @@
   }
 
   .entryPrint {
-    left: 12cqw;
+    left: calc(44cqw - var(--print-w) / 2);
     top: 4cqh;
-    width: 64cqw;
+    width: var(--print-w);
   }
 
   .entryFolio {
-    left: 12cqw;
-    top: 50cqh;
-    font-size: 0.6rem;
+    left: calc(44cqw - var(--print-w) / 2);
+    bottom: calc(5.8cqh + 0.45rem);
+    font-size: 0.75rem;
   }
 
   .mobileText {
@@ -567,7 +576,7 @@
   .mobileText :global(.micro) {
     display: block;
     color: var(--rich-wine);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
 
   [data-leaf='0'] .mobileText {
@@ -592,7 +601,7 @@
   .mobileNote {
     position: absolute;
     left: 6cqw;
-    right: calc(min(54vw, 23rem) + var(--margin) - 6cqw + 0.9rem);
+    right: calc(var(--proof-w) + var(--margin) - 6cqw + 0.9rem);
     top: calc(32svh - 20cqh + 0.2rem);
     padding-top: 0.7rem;
     border-top: 1px solid rgb(var(--ink-rgb) / 0.22);
@@ -650,17 +659,20 @@
   .evidence {
     right: calc(var(--margin) - 6cqw);
     top: calc(32svh - 20cqh);
-    width: min(54vw, 23rem);
+    width: var(--proof-w);
   }
 
   .workTitle {
     top: 15vh;
   }
 
+  /* Jumelle de la phrase des projets : mêmes bornes, même césure. */
   .workStatement {
+    right: var(--margin);
     bottom: var(--nav-clearance);
     max-width: 22ch;
     font-size: 1.45rem;
+    text-wrap: balance;
   }
 
   .workRule {
@@ -670,13 +682,26 @@
   .workProof {
     right: var(--margin);
     top: 32svh;
-    width: min(54vw, 23rem);
+    width: var(--proof-w);
   }
 }
 
 @media (max-width: 359px) {
   .mobileNote {
     font-size: 0.88rem;
+  }
+
+  /* Tampons à 12 px : l'interlettrage se resserre pour tenir sur une ligne
+     dans le tirage plus étroit. */
+  .evidenceStamp,
+  .proofStamp {
+    left: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* Deux lignes dans toutes les langues, sous le tirage et non dessus. */
+  .workStatement {
+    font-size: 1.25rem;
   }
 }
 

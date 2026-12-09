@@ -151,12 +151,12 @@
   .chapterButton:hover { opacity: 0.85; border-color: rgb(var(--champagne-rgb) / 0.6); }
   .chapterButton[data-active='true']:hover { opacity: 1; border-color: var(--champagne); }
 }
-.chapterYear { font-family: var(--font-sans); font-size: 0.68rem; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.chapterYear { font-family: var(--font-sans); font-size: 0.6875rem; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
 .chapterName { font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: clamp(1rem, 1.45vw, 1.45rem); line-height: 1.1; }
 .storyHint {
   display: block; max-width: 24ch; margin-top: 1.65rem;
   color: var(--warm-taupe); font-family: var(--font-sans);
-  font-size: 0.63rem; line-height: 1.45; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 0.6875rem; line-height: 1.45; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .mobileCurrent { display: none; }
 
@@ -164,7 +164,7 @@
   position: absolute; z-index: var(--z-sticky); top: 1.3rem; right: 1.5rem;
   display: flex; align-items: baseline; gap: 0.75rem;
   color: var(--rich-wine); font-family: var(--font-sans);
-  font-size: clamp(0.62rem, 0.8vw, 0.8rem); font-weight: 600;
+  font-size: clamp(0.6875rem, 0.8vw, 0.8rem); font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase;
 }
 .entryChapter span:first-child { padding-right: 0.75rem; border-right: 1px solid rgb(var(--rich-wine-rgb) / 0.38); }
@@ -411,7 +411,7 @@
   top: 0.2rem;
   color: var(--champagne);
   font-family: var(--font-sans);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.14em;
 }
@@ -539,7 +539,7 @@
   .storyStatement {
     max-width: 45ch;
     margin: 0 0 0.7rem;
-    font-size: clamp(0.67rem, 2.6vw, 0.78rem);
+    font-size: clamp(0.75rem, 2.6vw, 0.82rem);
     line-height: 1.3;
   }
   .chapterList { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem; }
@@ -555,7 +555,7 @@
     margin-top: 0.42rem;
     color: var(--champagne);
     font-family: var(--font-sans);
-    font-size: clamp(0.59rem, 2.5vw, 0.7rem);
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.075em;
     text-transform: uppercase;
@@ -585,7 +585,7 @@
   }
 
   .year { font-size: clamp(3rem, 14vw, 5.1rem); }
-  .entryChapter { top: 0.75rem; right: 0.75rem; gap: 0.4rem; font-size: 0.57rem; }
+  .entryChapter { top: 0.75rem; right: 0.75rem; gap: 0.4rem; font-size: 0.75rem; letter-spacing: 0.06em; }
   .entryChapter span:first-child { padding-right: 0.4rem; }
 
   .entryCopy {
@@ -600,7 +600,7 @@
 
   .place {
     margin-top: 1rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     opacity: 0.8;
   }
 

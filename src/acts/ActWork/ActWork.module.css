@@ -122,7 +122,9 @@
   left: 0.75rem;
   bottom: 0.72rem;
   color: var(--rich-wine);
+  white-space: nowrap;
 }
+
 
 .handoffCrop {
   position: absolute;
@@ -755,12 +757,15 @@
   .handoffProof {
     right: var(--margin);
     top: 32svh;
-    width: min(54vw, 23rem);
+    width: var(--proof-w);
   }
 
+  /* Bornée des deux côtés : à 320 px la phrase ne frôle plus le bord droit. */
   .handoffStatement {
+    right: var(--margin);
     bottom: var(--nav-clearance);
     font-size: 1.45rem;
+    text-wrap: balance;
   }
 
   /* Plancher typographique mobile : 12 px, sauf le tampon du cadre figé. */
@@ -844,7 +849,7 @@
 
   /* Yuna — même tirage que le cadre de raccord, le reste s'empile dessous. */
   .project[data-project='yuna'] {
-    --hero-w: min(54vw, 23rem);
+    --hero-w: var(--proof-w);
     --hero-r: var(--margin);
     --hero-t: 32svh;
   }
@@ -1017,4 +1022,16 @@
 /* Le tirage de tête couvre la pile d'où le collage est distribué. */
 .project[data-project='mgc'] .media[data-project-slot='1'] {
   z-index: calc(var(--z-media) + 1);
+}
+
+/* Jumeaux du carnet sous 360 px : même tampon resserré, même phrase. */
+@media (max-width: 359px) {
+  .handoffStamp {
+    left: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .handoffStatement {
+    font-size: 1.25rem;
+  }
 }
