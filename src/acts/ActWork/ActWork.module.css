@@ -1,15 +1,31 @@
 .act {
   position: relative;
+  /* Les z-index de l'acte (raccord, bandeaux, noms) restent entre ses projets :
+     rien ne passe au-dessus d'un autre acte ni de la capsule. */
+  isolation: isolate;
 }
 
 .project {
+  /* Hauteur du visuel : aussi la base de l'épinglage CSS de Yuna. */
+  --visual-h: 118vh;
+  --accent: var(--rich-wine);
   position: relative;
   overflow: clip;
 }
 
+@supports (height: 1svh) {
+  .project {
+    --visual-h: 118svh;
+  }
+}
+
+.visualTrack {
+  position: relative;
+}
+
 .projectVisual {
   position: relative;
-  min-height: 118svh;
+  height: var(--visual-h);
   overflow: hidden;
 }
 
@@ -18,9 +34,31 @@
   color: var(--ink);
 }
 
+/* Épinglage CSS plutôt que JS : la couverture reste collée pendant 65 % d'écran,
+   sans pin-spacer ni saut d'une image au raccord avec ActProcess. La course est
+   une cale dans le flux (un rembourrage ne compte pas pour sticky) : elle
+   s'ajoute à la hauteur réelle du visuel, qui peut grandir sur mobile. */
+.project[data-project='yuna'] .visualTrack::after {
+  content: '';
+  display: block;
+  height: 65vh;
+  height: 65svh;
+}
+
+.project[data-project='yuna'] .projectVisual {
+  position: sticky;
+  top: 0;
+}
+
+/* ---------- CADRE DE RACCORD (figé : miroir de la dernière image d'ActProcess) ---------- */
+
 .yunaHandoff {
   position: absolute;
-  inset: 0;
+  /* Un écran exactement, comme la scène d'ActProcess : sinon tout ce qui est
+     ancré en bas glisse de 18 % d'écran au raccord. */
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
   z-index: calc(var(--z-sticky) + 1);
   overflow: hidden;
   background:
@@ -29,7 +67,6 @@
     var(--wood-brown);
   color: var(--ivory);
   pointer-events: none;
-  will-change: clip-path;
 }
 
 .handoffIndex,
@@ -103,6 +140,8 @@
   opacity: 0.72;
 }
 
+/* ---------- AMBIANCES ---------- */
+
 .project[data-project='mgc'] {
   background-color: var(--paper);
   background-image:
@@ -113,214 +152,39 @@
 }
 
 .project[data-project='comptoir'] {
+  --visual-h: 105vh;
+  --accent: var(--champagne);
   background: var(--bordeaux);
   color: var(--paper);
 }
 
-.project[data-project='comptoir'] .projectVisual {
-  min-height: 105svh;
-}
-
-/* Le macro chocolat est très texturé : on assombrit les mots pour qu'ils
-   restent lisibles, et on laisse le titre respirer sur plusieurs lignes. */
-.project[data-project='comptoir'] .name,
-.project[data-project='comptoir'] .summary,
-.project[data-project='comptoir'] .meta,
-.project[data-project='comptoir'] .skills {
-  text-shadow: 0 1px 24px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.35);
-}
-
-.project[data-project='comptoir'] .name {
-  top: 20vh;
-  max-width: 10ch;
-  text-wrap: balance;
-}
-
-.project[data-project='comptoir'] .summary {
-  bottom: 22vh;
-  width: min(38ch, 38vw);
-}
-
-.meta {
-  position: absolute;
-  top: var(--margin);
-  left: var(--margin);
-  right: var(--margin);
-  z-index: var(--z-sticky);
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  align-items: start;
-  gap: var(--gutter);
-}
-
-.chapterTab {
-  position: absolute;
-  right: var(--margin);
-  top: 9vh;
-  z-index: var(--z-sticky);
-  padding: 0 0 0.55rem;
-  border-bottom: 1px solid currentColor;
-  color: var(--rich-wine);
-}
-
-.project[data-project='comptoir'] .chapterTab {
-  color: var(--champagne);
-}
-
-.project[data-project='comptoir'] figcaption {
-  opacity: 0.86;
-}
-
-.project[data-project='comptoir'] figcaption span:first-child {
-  color: var(--champagne);
-}
-
-.meta span:nth-child(2) {
-  text-align: center;
-}
-
-.meta span:last-child {
-  text-align: right;
-}
-
-.name {
-  position: absolute;
-  left: var(--margin);
-  top: 20vh;
-  z-index: var(--z-sticky);
-  max-width: 8ch;
-}
-
-.summary {
-  position: absolute;
-  left: var(--margin);
-  bottom: calc(18svh + var(--nav-clearance));
-  z-index: var(--z-sticky);
-  width: min(35ch, 31vw);
-}
-
-.skills {
-  position: absolute;
-  left: var(--margin);
-  right: var(--margin);
-  bottom: var(--margin);
-  z-index: var(--z-sticky);
-  display: flex;
-  justify-content: space-between;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-  padding-top: 1rem;
-}
-
-.media {
-  position: absolute;
-  z-index: var(--z-media);
-  filter: drop-shadow(0 1.25rem 2rem rgb(var(--wood-rgb) / 0.16));
-}
-
-.yunaSweep {
-  position: absolute;
-  left: 47%;
-  top: 11%;
-  z-index: calc(var(--z-media) + 1);
-  width: 10vw;
-  height: 74%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
-  rotate: 13deg;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.project[data-project='yuna'] .name {
-  color: var(--rich-wine);
-}
-
-.project[data-project='yuna'] .media[data-project-slot='1'] {
-  right: 8vw;
-  top: 13vh;
-  width: min(29vw, 30rem);
-  padding: 0.65rem 0.65rem 2.35rem;
-  background: var(--ivory);
-}
-
-.project[data-project='yuna'] .media[data-project-slot='1'] figcaption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1.65rem;
-  border: 0;
-  font-size: 0.6rem;
-}
-
-.project[data-project='yuna'] .media[data-project-slot='2'] {
-  right: 37%;
-  top: 49%;
-  width: 13vw;
-}
-
-.project[data-project='yuna'] .media[data-project-slot='3'] {
-  right: 5%;
-  bottom: 7%;
-  width: 11vw;
-}
-
-.project[data-project='yuna'] .media[data-project-slot='4'] {
-  right: 31%;
-  bottom: -18%;
-  width: 20vw;
-  z-index: var(--z-persistent);
-}
-
-.project[data-project='mgc'] .name {
-  left: auto;
-  right: var(--margin);
-  text-align: right;
-  top: 17vh;
-  max-width: 9ch;
-}
-
-.project[data-project='mgc'] .summary {
-  left: auto;
-  right: var(--margin);
-  bottom: calc(18svh + var(--nav-clearance));
-}
-
-@media (min-width: 1024px) {
-  .project[data-project='mgc'] .summary {
-    padding-top: 1.1rem;
-    border-top: 1px solid rgb(var(--ink-rgb) / 0.22);
-    background: linear-gradient(90deg, var(--paper), rgb(var(--paper-rgb) / 0.76));
+@supports (height: 1svh) {
+  .project[data-project='comptoir'] {
+    --visual-h: 105svh;
   }
 }
 
-.project[data-project='mgc'] .media[data-project-slot='1'] {
-  left: 7%;
-  top: 20%;
-  width: 25vw;
-}
-
-.project[data-project='mgc'] .media[data-project-slot='2'] {
-  left: 31%;
-  top: 48%;
-  width: 24vw;
-}
-
-.project[data-project='mgc'] .media[data-project-slot='3'] {
-  left: 11%;
-  bottom: 5%;
-  width: 13vw;
-}
-
-.project[data-project='mgc'] .media[data-project-slot='4'] {
-  left: 46%;
-  bottom: 9%;
-  width: 11vw;
+/* Le macro chocolat est très texturé : on assombrit les mots pour qu'ils
+   restent lisibles. */
+.project[data-project='comptoir'] .name,
+.project[data-project='comptoir'] .summary,
+.project[data-project='comptoir'] .meta,
+.project[data-project='comptoir'] .visualNote,
+.project[data-project='comptoir'] .skills,
+.project[data-project='comptoir'] .plateCaption {
+  text-shadow: 0 1px 24px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.35);
 }
 
 .macro {
   position: absolute;
   inset: 0;
   z-index: var(--z-base);
+  overflow: hidden;
+}
+
+.macroLayer {
+  width: 100%;
+  height: 100%;
   transform-origin: center;
 }
 
@@ -331,31 +195,316 @@
   background: rgb(59 18 27 / 0.46);
 }
 
-.project[data-project='comptoir'] .name {
-  top: 24vh;
-}
+/* ---------- EN-TÊTE DE FOLIO ---------- */
 
-.project[data-project='comptoir'] .summary {
-  bottom: max(20svh, var(--nav-clearance));
-}
-
-.comptoirMedia {
+.folioHead {
   position: absolute;
+  top: var(--margin);
+  left: var(--margin);
   right: var(--margin);
-  bottom: var(--margin);
-  z-index: var(--z-media);
-  display: flex;
-  align-items: end;
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: start;
   gap: var(--gutter);
 }
 
-.comptoirMedia > div:first-child {
-  width: 13vw;
+.meta span:nth-child(2) {
+  text-align: center;
 }
 
-.comptoirMedia > div:last-child {
-  width: 19vw;
+.meta span:last-child {
+  text-align: right;
 }
+
+.chapterTab {
+  justify-self: end;
+  display: grid;
+  gap: 0.55rem;
+  color: var(--accent);
+}
+
+.tabLabel {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9em;
+}
+
+/* Filet tracé de gauche à droite par l'entrée du bloc. */
+.hairline {
+  display: block;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.26;
+  transform-origin: left center;
+}
+
+.chapterTab .hairline {
+  opacity: 1;
+}
+
+/* Compteur : fenêtre d'une ligne, la bande de deux valeurs est calée en bas. */
+.roll {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 1.2em;
+  overflow: clip;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+.rollStrip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.rollStrip > span {
+  display: block;
+  height: 1.2em;
+}
+
+/* ---------- TITRE ET TEXTE ---------- */
+
+.name {
+  position: absolute;
+  left: var(--margin);
+  top: 20vh;
+  z-index: var(--z-sticky);
+  max-width: 8ch;
+  /* Lignes découpées en JS : un équilibrage du navigateur les ferait bouger. */
+  text-wrap: wrap;
+}
+
+/* Le masque d'une ligne Bodoni très serrée couperait jambages et accents :
+   on lui rend de l'air sans changer la mise en page. */
+.name :global(.wk-line-mask),
+.dossierName :global(.wk-line-mask) {
+  margin: -0.2em -0.12em;
+  padding: 0.2em 0.12em;
+}
+
+.project[data-project='yuna'] .name {
+  color: var(--rich-wine);
+}
+
+.project[data-project='mgc'] .name {
+  left: auto;
+  right: var(--margin);
+  top: 17vh;
+  max-width: 9ch;
+  text-align: right;
+}
+
+.project[data-project='comptoir'] .name {
+  top: 24vh;
+  max-width: 10ch;
+}
+
+.summaryBlock {
+  position: absolute;
+  left: var(--margin);
+  bottom: calc(18svh + var(--nav-clearance));
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: 1.05rem;
+}
+
+.summary {
+  width: min(35ch, 31vw);
+  text-wrap: pretty;
+}
+
+.project[data-project='mgc'] .summaryBlock {
+  left: auto;
+  right: var(--margin);
+}
+
+.project[data-project='comptoir'] .summaryBlock {
+  bottom: max(20svh, var(--nav-clearance));
+}
+
+.project[data-project='comptoir'] .summary {
+  width: min(38ch, 38vw);
+}
+
+/* ---------- TIRAGES ---------- */
+
+.media {
+  position: absolute;
+  z-index: var(--z-media);
+}
+
+.plate {
+  position: relative;
+  margin: 0;
+}
+
+/* L'ombre est un calque à part : on anime son opacité, jamais l'ombre elle-même. */
+.plateShadow {
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 1.25rem 2.6rem rgb(var(--wood-rgb) / 0.2);
+  pointer-events: none;
+}
+
+.plateWindow {
+  position: relative;
+  overflow: clip;
+}
+
+/* Une image tenue agrandie pour la parallaxe sort son propre filet du cadre. */
+.plateWindow[data-depth]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  pointer-events: none;
+}
+
+.plateLayer {
+  transform-origin: center;
+}
+
+.plateCaption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-top: 0.75rem;
+}
+
+.captionKey {
+  color: var(--accent);
+}
+
+/* Yuna — le grand tirage garde la géométrie exacte du cadre de raccord. */
+.project[data-project='yuna'] {
+  --hero-w: min(29vw, 30rem);
+  --hero-r: 8vw;
+  --hero-t: 13vh;
+  /* Hauteur du tirage : marges du papier + image 4:5. */
+  --hero-h: calc(var(--hero-w) * 1.25 + 1.375rem);
+}
+
+.project[data-project='yuna'] .media[data-project-slot='1'] {
+  right: var(--hero-r);
+  top: var(--hero-t);
+  width: var(--hero-w);
+}
+
+.project[data-project='yuna'] .media[data-project-slot='1'] .plate {
+  padding: 0.65rem 0.65rem 2.35rem;
+  background: var(--ivory);
+  box-shadow: 0 1.25rem 2.8rem rgb(var(--wood-rgb) / 0.12);
+}
+
+.project[data-project='yuna'] .media[data-project-slot='2'] {
+  right: calc(var(--hero-r) + var(--hero-w));
+  top: 33svh;
+  width: min(13vw, 21svh);
+}
+
+.project[data-project='yuna'] .media[data-project-slot='3'] {
+  right: var(--hero-r);
+  top: calc(var(--hero-t) + var(--hero-h) + 3.2rem);
+  width: min(11vw, 17.5svh);
+}
+
+.project[data-project='yuna'] .media[data-project-slot='4'] {
+  right: calc(var(--hero-r) + var(--hero-w) + 2.5vw);
+  top: 58svh;
+  width: min(15vw, 24svh);
+}
+
+/* Marseille Girls Club — collage à gauche, posé de travers puis redressé au scroll. */
+.project[data-project='mgc'] .media[data-project-slot='1'] {
+  left: 7%;
+  top: 17%;
+  width: min(25vw, 40svh);
+}
+
+.project[data-project='mgc'] .media[data-project-slot='2'] {
+  left: 33%;
+  top: 41%;
+  width: min(24vw, 46svh);
+}
+
+.project[data-project='mgc'] .media[data-project-slot='3'] {
+  left: 12.5%;
+  top: 57%;
+  width: min(13vw, 21svh);
+}
+
+.project[data-project='mgc'] .media[data-project-slot='4'] {
+  left: 40%;
+  top: 66%;
+  width: min(11vw, 17.5svh);
+}
+
+/* Le Comptoir — deux tirages alignés par le pied, au-dessus du bandeau. */
+.comptoirMedia {
+  position: absolute;
+  right: var(--margin);
+  bottom: calc(var(--margin) + 8rem);
+  z-index: var(--z-media);
+}
+
+.comptoirPrints {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gutter);
+}
+
+.comptoirPrint:first-child {
+  width: min(13vw, 21svh);
+}
+
+.comptoirPrint:last-child {
+  width: min(19vw, 31svh);
+}
+
+/* ---------- BANDEAU : crédit, filet, compétences ---------- */
+
+/* Le pied de page se tient au-dessus de la capsule de navigation quand la page
+   est posée bord à bord avec l'écran. */
+.band {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: max(var(--margin), var(--nav-clearance));
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.visualNote {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  opacity: 0.76;
+  text-wrap: balance;
+}
+
+.skills {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gutter);
+  list-style: none;
+}
+
+/* ---------- DOSSIER ---------- */
 
 .dossier {
   position: relative;
@@ -364,33 +513,6 @@
   padding: clamp(5rem, 9vw, 9rem) var(--margin) clamp(4rem, 7vw, 7rem);
   border-top: 1px solid currentColor;
   overflow: hidden;
-}
-
-.visualNote {
-  position: absolute;
-  left: var(--margin);
-  right: var(--margin);
-  bottom: calc(18svh + var(--nav-clearance) - 2.5rem);
-  max-width: 48ch;
-  font-size: 0.66rem;
-  letter-spacing: 0.035em;
-  color: currentColor;
-  opacity: 0.72;
-}
-
-.editorialDecision {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: var(--gutter);
-  padding-bottom: 2.5rem;
-}
-
-.editorialDecision p {
-  max-width: 44ch;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
-  line-height: 1.2;
-  text-wrap: pretty;
 }
 
 .project[data-project='yuna'] .dossier {
@@ -422,22 +544,45 @@
   padding-bottom: clamp(2rem, 4vw, 4rem);
 }
 
-.dossierName {
-  max-width: 9ch;
-  color: var(--rich-wine);
-  font-size: clamp(2.3rem, 5vw, 6rem);
-  line-height: 0.88;
+.caseTag {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5em;
 }
 
-.project[data-project='comptoir'] .dossierName {
-  color: var(--champagne);
+.dossierName {
+  max-width: 9ch;
+  color: var(--accent);
+  font-size: clamp(2.3rem, 5vw, 6rem);
+  line-height: 0.88;
+  text-wrap: wrap;
+}
+
+.editorialDecision {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--gutter);
+  padding-bottom: 2.5rem;
+}
+
+.editorialDecision p {
+  max-width: 44ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  line-height: 1.2;
+  text-wrap: pretty;
 }
 
 .caseGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
+}
+
+.gridRule {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
 }
 
 .caseRow {
@@ -446,56 +591,68 @@
   grid-template-rows: auto auto 1fr;
   min-height: 20rem;
   padding: 1.2rem clamp(1rem, 2vw, 2.2rem) 2rem;
-  border-left: 1px solid currentColor;
-  overflow: hidden;
-  isolation: isolate;
+  /* Réponse rapide du survol : les voisines s'effacent. */
+  transition: opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
 }
 
-.caseRow::before {
+/* Séparateur de colonne, tracé du haut vers le bas à l'entrée de la grille. */
+.rowRule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: currentColor;
+  transform-origin: center top;
+}
+
+.caseRow:first-of-type .rowRule {
+  display: none;
+}
+
+/* Réponse lente du survol : un filet d'accent se trace sur la ligne lue. */
+.caseRow::after {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: rgb(var(--champagne-rgb) / 0.12);
-  transform: scaleY(0);
-  transform-origin: center bottom;
-  transition: transform 700ms var(--ease-reveal);
-}
-
-.caseLabel,
-.caseRow p {
-  transition:
-    translate 700ms var(--ease-reveal),
-    color 450ms var(--ease-move);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .caseRow:hover::before {
-    transform: scaleY(1);
-  }
-
-  .caseRow:hover .caseLabel,
-  .caseRow:hover p {
-    translate: 0.45rem 0;
-  }
-}
-
-.caseRow:first-child {
-  border-left: 0;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-flourish, 850ms) var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .caseNumber {
   justify-self: end;
   opacity: 0.78;
+  transition: color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* « 01 » ↔ « 01 / 03 » : la bande glisse d'une ligne au survol. */
+.swap {
+  display: block;
+  height: 1.2em;
+  overflow: clip;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.swapStrip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--dur-flourish, 850ms) var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.swapStrip > span {
+  display: block;
+  height: 1.2em;
 }
 
 .caseLabel {
   margin-top: clamp(2.5rem, 5vw, 5rem);
-  color: var(--rich-wine);
-}
-
-.project[data-project='comptoir'] .caseLabel {
-  color: var(--champagne);
+  color: var(--accent);
 }
 
 .caseRow p {
@@ -504,6 +661,7 @@
   margin-top: 1.5rem;
   font-size: clamp(1rem, 1.45vw, 1.35rem);
   line-height: 1.42;
+  text-wrap: pretty;
 }
 
 .proofRail {
@@ -515,16 +673,13 @@
 }
 
 .proofLabel {
-  color: var(--rich-wine);
-}
-
-.project[data-project='comptoir'] .proofLabel {
-  color: var(--champagne);
+  color: var(--accent);
 }
 
 .proof {
   display: grid;
   gap: 0.45rem;
+  transition: opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
 }
 
 .proof strong {
@@ -538,7 +693,57 @@
   opacity: 0.82;
 }
 
+/* Une seule grammaire de survol : les voisines s'effacent et se défocalisent
+   vite (deux au plus), la ligne lue répond lentement. Rien ne bouge sous le
+   pointeur. */
+@media (hover: hover) and (pointer: fine) {
+  .caseRow,
+  .proof {
+    transition:
+      opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+      filter var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+
+  .caseGrid:has(.caseRow:hover) .caseRow:not(:hover),
+  .proofRail:has(.proof:hover) .proof:not(:hover) {
+    opacity: 0.45;
+    filter: blur(2px);
+  }
+
+  .caseRow:hover::after {
+    transform: scaleX(1);
+  }
+
+  .caseRow:hover .caseNumber {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  .caseRow:hover .swapStrip {
+    transform: translateY(-50%);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Le fond tramé passe sous le texte : une réserve de papier le garde net. */
+  .project[data-project='mgc'] .summaryBlock {
+    background: linear-gradient(90deg, var(--paper), rgb(var(--paper-rgb) / 0.76));
+  }
+}
+
 @media (max-width: 1023px) {
+  .project {
+    /* Assez haut pour porter titre, tirages, texte et bandeau sur un petit écran. */
+    --visual-h: max(118vh, 52rem);
+  }
+
+  @supports (height: 1svh) {
+    .project,
+    .project[data-project='comptoir'] {
+      --visual-h: max(118svh, 52rem);
+    }
+  }
+
   .handoffTitle {
     top: 15vh;
   }
@@ -558,63 +763,96 @@
     font-size: 1.45rem;
   }
 
-  .projectVisual {
-    min-height: 118svh;
+  /* Plancher typographique mobile : 12 px, sauf le tampon du cadre figé. */
+  .project :global(.micro):not(.handoffIndex, .handoffStamp) {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Onglet et période sur la première ligne, puis le rôle, puis le lieu. */
+  .folioHead {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.45rem 1rem;
   }
 
   .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.4rem;
-    font-size: 0.65rem;
+    display: contents;
   }
 
+  .meta span:nth-child(1),
   .meta span:nth-child(2) {
-    display: block;
+    grid-column: 1 / -1;
     text-align: left;
   }
 
-  .meta span:last-child {
-    margin-left: auto;
+  .meta span:nth-child(3) {
+    grid-row: 1;
+    grid-column: 2;
+    padding-bottom: 0.55rem;
+  }
+
+  .chapterTab {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: start;
+    gap: 0.45rem;
   }
 
   .name {
-    top: 15svh;
-    font-size: clamp(2.8rem, 13.4vw, 5rem);
+    top: max(15svh, 7.25rem);
+    max-width: 11ch;
+    font-size: clamp(2.5rem, 13.4vw, 5rem);
   }
 
-  .summary {
-    top: 70svh;
-    bottom: auto;
-    width: calc(100% - var(--margin) * 2);
+  .project[data-project='mgc'] .name {
+    top: max(15svh, 7.25rem);
+    font-size: clamp(2.3rem, 11.6vw, 4.6rem);
+  }
+
+  .project[data-project='comptoir'] .name {
+    top: max(17svh, 7.25rem);
+    max-width: 11ch;
+    font-size: clamp(2.3rem, 12.2vw, 4.8rem);
+  }
+
+  /* Les images gardent leur place ; le texte courant suit le flux en dessous :
+     aucune longueur de texte ne peut le faire chevaucher le pied de page. */
+  .projectVisual {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: var(--visual-h);
+    padding-bottom: var(--control-clearance);
+  }
+
+  .summaryBlock,
+  .project[data-project='mgc'] .summaryBlock,
+  .project[data-project='comptoir'] .summaryBlock {
+    position: relative;
+    inset: auto;
+    margin: var(--summary-top) var(--margin) 0;
+    background: none;
+  }
+
+  .summary,
+  .project[data-project='comptoir'] .summary {
+    width: auto;
+    max-width: 36ch;
     font-size: clamp(1.15rem, 5vw, 1.5rem);
   }
 
-  .skills {
-    bottom: var(--nav-clearance);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem 1rem;
-    font-size: 0.65rem;
-    letter-spacing: 0.035em;
-  }
-
-  .visualNote {
-    bottom: calc(var(--nav-clearance) + 8rem);
-    right: calc(var(--margin) + 4rem);
-    font-size: 0.6rem;
-  }
-
-  .project[data-project='yuna'] .media[data-project-slot='1'] {
-    right: var(--margin);
-    top: 32svh;
-    width: min(54vw, 23rem);
+  /* Yuna — même tirage que le cadre de raccord, le reste s'empile dessous. */
+  .project[data-project='yuna'] {
+    --hero-w: min(54vw, 23rem);
+    --hero-r: var(--margin);
+    --hero-t: 32svh;
   }
 
   .project[data-project='yuna'] .media[data-project-slot='2'] {
     left: var(--margin);
     right: auto;
-    top: 47svh;
+    top: calc(var(--hero-t) + var(--hero-w) * 0.56);
     width: 27vw;
   }
 
@@ -623,61 +861,79 @@
     display: none;
   }
 
-  .project[data-project='mgc'] .name {
-    top: 15svh;
-    font-size: clamp(2.4rem, 11.6vw, 4.6rem);
+  .project[data-project='yuna'] {
+    --summary-top: max(70svh, calc(var(--hero-t) + var(--hero-h) + 4.4rem));
   }
 
-  .project[data-project='mgc'] .summary {
-    bottom: auto;
+  /* Écran court : la légende du tirage passerait sous le bouton de langue
+     pendant la tenue ; la même preuve est reprise dans le dossier. */
+  @media (max-height: 700px) {
+    .project[data-project='yuna'] .media[data-project-slot='1'] .plateCaption {
+      display: none;
+    }
   }
 
+  /* Marseille Girls Club — deux tirages, dans les marges. */
   .project[data-project='mgc'] .media[data-project-slot='1'] {
     left: var(--margin);
-    top: 37svh;
+    top: max(37svh, 15.5rem);
     width: 45vw;
   }
 
   .project[data-project='mgc'] .media[data-project-slot='2'] {
     left: auto;
     right: var(--margin);
-    top: 46svh;
-    width: 44vw;
+    top: calc(max(37svh, 15.5rem) + 9svh);
+    width: 40vw;
   }
 
   .project[data-project='mgc'] .media[data-project-slot='3'],
-  .project[data-project='mgc'] .media[data-project-slot='4'],
-  .project[data-project='mgc'] .media[data-project-slot='5'] {
+  .project[data-project='mgc'] .media[data-project-slot='4'] {
     display: none;
   }
 
-  .comptoirMedia > div:first-child {
-    display: none;
+  .project[data-project='mgc'] {
+    --summary-top: calc(max(37svh, 15.5rem) + 45vw + 5.4rem);
   }
 
-  .comptoirMedia > div:last-child {
-    width: 42vw;
-  }
-
-  .project[data-project='comptoir'] .projectVisual {
-    min-height: 118svh;
-  }
-
-  .project[data-project='comptoir'] .name {
-    top: 17svh;
-    max-width: 11ch;
-    font-size: clamp(2.45rem, 12.2vw, 4.8rem);
-  }
-
-  .project[data-project='comptoir'] .summary {
-    top: 46svh;
-    bottom: auto;
-    width: calc(100% - var(--margin) * 2);
+  /* Le Comptoir — titre, texte, puis un tirage à droite. */
+  .project[data-project='comptoir'] {
+    --summary-top: max(44svh, 17rem);
   }
 
   .comptoirMedia {
-    top: 62svh;
-    bottom: auto;
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    margin: 2.4rem var(--margin) 0;
+  }
+
+  .comptoirPrint:first-child {
+    display: none;
+  }
+
+  .comptoirPrint:last-child {
+    width: 46vw;
+  }
+
+  /* En pied de page, poussé vers le bas s'il reste de la place ; le
+     rembourrage du visuel le tient au-dessus du bouton de langue. */
+  .band {
+    position: relative;
+    inset: auto;
+    gap: 0.8rem;
+    margin: auto var(--margin) 0;
+    padding-top: 2.6rem;
+  }
+
+  .visualNote {
+    font-size: 0.75rem;
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 1rem;
   }
 
   .dossier {
@@ -691,7 +947,13 @@
   }
 
   .dossierName {
-    font-size: clamp(3rem, 13vw, 5rem);
+    font-size: clamp(2.6rem, 13vw, 5rem);
+  }
+
+  .editorialDecision {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-bottom: 2rem;
   }
 
   .caseGrid {
@@ -702,22 +964,19 @@
     min-height: 0;
     padding-block: 1.25rem 2rem;
     padding-inline: 0;
-    border-left: 0;
-    border-top: 1px solid currentColor;
   }
 
-  .caseRow:first-child {
-    border-top: 0;
+  /* Empilées, les lignes sont séparées par un filet horizontal tracé à l'entrée. */
+  .rowRule {
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+    transform-origin: left center;
   }
 
   .caseLabel {
     margin-top: 0.85rem;
-  }
-
-  .editorialDecision {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding-bottom: 2rem;
   }
 
   .proofRail {
@@ -738,7 +997,24 @@
     display: none;
   }
 
-  .yunaSweep {
+  /* Sans raccord, la couverture de Yuna redevient une page ordinaire. */
+  .project[data-project='yuna'] .visualTrack::after {
     display: none;
   }
+
+  .project[data-project='yuna'] .projectVisual {
+    position: relative;
+  }
+
+  .caseRow,
+  .caseRow::after,
+  .swapStrip,
+  .proof {
+    transition: none;
+  }
+}
+
+/* Le tirage de tête couvre la pile d'où le collage est distribué. */
+.project[data-project='mgc'] .media[data-project-slot='1'] {
+  z-index: calc(var(--z-media) + 1);
 }

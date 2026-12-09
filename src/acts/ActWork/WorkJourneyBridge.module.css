@@ -1,20 +1,12 @@
+/* Pont Sélection → Parcours.
+   La scène reprend la visionneuse du Parcours (colonne de lecture, tête de
+   lecture à 28 %, index) : les trois folios sont les premières images de son
+   rail, puis le Parcours s'ouvre depuis la tête de lecture. */
+
 .bridge {
   position: relative;
   min-height: 190svh;
   overflow: clip;
-  background: var(--wood-brown);
-}
-
-/* Continuity plate: the very same Journey opening layout is revealed
-   inside Work's last sticky film frame before the next scene takes over. */
-.nextFrame {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-overlay);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  clip-path: inset(0% 0% 100% 0%);
   background: var(--wood-brown);
 }
 
@@ -28,200 +20,260 @@
 }
 
 .stage {
+  --column: 28%;
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  /* Même fond que la scène du Parcours : l'ouverture ne révèle que ce qui change. */
   background:
-    radial-gradient(circle at 48% 44%, rgb(var(--champagne-rgb) / 0.12), transparent 40%),
-    radial-gradient(circle at 84% 82%, rgb(var(--rich-wine-rgb) / 0.42), transparent 32%),
+    radial-gradient(circle at 52% 50%, rgb(var(--champagne-rgb) / 0.075), transparent 38%),
     var(--wood-brown);
   color: var(--ivory);
 }
 
-.colorField {
+/* Colonne de lecture : le même cache que celui du Parcours, posé sous le texte. */
+.stage::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  z-index: var(--z-base);
-  background:
-    linear-gradient(135deg, rgb(var(--paper-rgb) / 0.035), transparent 42%),
-    var(--bordeaux);
-}
-
-.thread {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  z-index: var(--z-persistent);
-  width: 1px;
-  background: var(--champagne);
-  box-shadow: 0 0 1.4rem rgb(var(--champagne-rgb) / 0.28);
+  inset: 0 auto 0 0;
+  width: var(--column);
+  border-right: 1px solid rgb(var(--champagne-rgb) / 0.18);
+  background: linear-gradient(90deg, var(--wood-brown) 92%, rgb(var(--wood-rgb) / 0.96));
   pointer-events: none;
 }
 
-.thread::before {
-  content: '';
+/* ---------- CHROME (sort avant l'ouverture) ---------- */
+
+.chapter,
+.heading,
+.range,
+.guide {
   position: absolute;
-  top: 12vh;
-  left: 50%;
-  width: 0.62rem;
-  height: 0.62rem;
-  border: 1px solid currentColor;
-  background: var(--wood-brown);
-  translate: -50% -50%;
-  rotate: 45deg;
+  z-index: 1;
 }
 
-.archiveChrome {
-  position: absolute;
+.chapter {
   top: var(--margin);
   left: var(--margin);
-  right: var(--margin);
-  z-index: var(--z-sticky);
-  display: flex;
-  justify-content: space-between;
-  color: var(--champagne);
 }
+
+.heading {
+  top: var(--margin);
+  left: var(--column);
+  padding-left: 0.05em;
+}
+
+.range {
+  top: var(--margin);
+  right: var(--margin);
+  color: var(--champagne);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide {
+  top: 26svh;
+  left: var(--margin);
+  width: min(21vw, 18rem);
+  pointer-events: none;
+}
+
+.statement {
+  margin: 0 0 clamp(1.2rem, 4vh, 2.4rem);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.index {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indexItem {
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.37rem 0;
+  border-top: 1px solid rgb(var(--ivory-rgb) / 0.2);
+  opacity: 0.38;
+  transition:
+    opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+    border-color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* La tête de lecture parcourt l'index : la ligne lue s'allume. */
+.stage[data-count='1'] .indexItem:nth-child(1),
+.stage[data-count='2'] .indexItem:nth-child(2),
+.stage[data-count='3'] .indexItem:nth-child(3) {
+  border-color: var(--champagne);
+  opacity: 1;
+}
+
+.indexNo {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.indexName {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.45vw, 1.45rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Libellé courant : seulement sur mobile, où l'index devient une jauge. */
+.current {
+  display: none;
+}
+
+/* ---------- LE PARCOURS, DÉJÀ COMPOSÉ ---------- */
+
+.nextFrame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(0% 0% 100% 0%);
+  background: var(--wood-brown);
+}
+
+/* ---------- FOLIOS ---------- */
 
 .folios {
   position: absolute;
   inset: 0;
-  z-index: var(--z-media);
+  z-index: 3;
   pointer-events: none;
 }
 
 .folio {
   position: absolute;
-  width: min(22vw, 21rem);
+  width: min(19vw, 21rem);
   margin: 0;
   padding: 0.55rem 0.55rem 0;
   background: var(--ivory);
-  box-shadow: 0 2.2rem 6rem rgb(0 0 0 / 0.34);
+  box-shadow: 0 2.2rem 5rem rgb(0 0 0 / 0.32);
+  color: var(--ink);
   transform-origin: center;
 }
 
 .folio:nth-child(1) {
-  left: 24%;
-  top: 14vh;
-  z-index: 3;
-  width: min(26vw, 25rem);
+  left: 33%;
+  top: 20vh;
 }
 
 .folio:nth-child(2) {
-  left: 43%;
-  top: 6vh;
-  z-index: 2;
-  width: min(28vw, 27rem);
+  left: 54.5%;
+  top: 13vh;
 }
 
 .folio:nth-child(3) {
-  left: 64%;
-  top: 16vh;
-  z-index: 1;
-  width: min(25vw, 24rem);
+  left: 76%;
+  top: 23vh;
+}
+
+.folioWindow {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+}
+
+.folioImage {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
 }
 
 .folioMeta {
-  position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.25rem 0.75rem;
-  align-items: baseline;
-  min-height: 4.5rem;
-  padding: 0.65rem 0.2rem 0.55rem;
-  border-top: 1px solid rgb(var(--ink-rgb) / 0.16);
-  color: var(--ink);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.3rem 0.75rem;
+  min-height: 4.6rem;
+  padding: 0.6rem 0.2rem 0.7rem;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.12);
 }
 
-.folioMeta strong {
+.folioNo {
   grid-column: 1;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 1.55vw, 1.55rem);
-  font-style: italic;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  grid-row: 1;
+  align-self: start;
+  color: var(--rich-wine);
 }
 
 .folioYear {
   grid-column: 2;
   grid-row: 1 / 3;
+  align-self: start;
   color: var(--rich-wine);
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.5vw, 2.6rem);
+  font-size: clamp(1.4rem, 2.2vw, 2.4rem);
   font-style: italic;
   font-variant-numeric: tabular-nums;
+  line-height: 0.9;
 }
 
-.projectIndex {
-  position: absolute;
-  left: var(--margin);
-  bottom: max(12vh, 7rem);
-  z-index: var(--z-sticky);
-  width: min(39vw, 34rem);
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid rgb(var(--ivory-rgb) / 0.28);
-  list-style: none;
-}
-
-.projectIndex li {
-  display: grid;
-  grid-template-columns: 2.4rem 1fr auto;
-  gap: 1rem;
-  align-items: baseline;
-  padding-block: 0.85rem;
-  border-bottom: 1px solid rgb(var(--ivory-rgb) / 0.18);
-}
-
-.projectIndex strong {
+/* Le nom entier, jamais tronqué : il passe sur deux lignes s'il le faut. */
+.folioName {
+  grid-column: 1;
+  grid-row: 2;
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2vw, 2rem);
+  font-size: clamp(1rem, 1.3vw, 1.4rem);
   font-style: italic;
   font-weight: 400;
+  line-height: 1.04;
+  text-wrap: balance;
 }
 
-.journeyChapter,
-.journeyTitle,
-.years {
+/* ---------- TÊTE DE LECTURE ---------- */
+
+.thread {
   position: absolute;
-  z-index: var(--z-sticky);
+  left: var(--column);
+  top: 12vh;
+  bottom: 9vh;
+  z-index: 4;
+  width: 1px;
+  pointer-events: none;
 }
 
-.journeyChapter {
-  top: var(--margin);
-  left: var(--margin);
-  color: var(--champagne);
+.threadLine {
+  position: absolute;
+  inset: 0;
+  background: var(--champagne);
+  transform-origin: center top;
 }
 
-.journeyTitle {
-  left: 50%;
-  top: 72vh;
-  translate: -50% 0;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7vw, 8.2rem);
-  font-weight: 400;
-  line-height: 0.92;
-  text-align: center;
-  white-space: nowrap;
+/* Repère carré, au gabarit de celui du Parcours : il le recouvre exactement. */
+.threadMark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4px;
+  border: 1px solid var(--champagne);
+  background: var(--wood-brown);
 }
 
-.years {
-  left: calc(28% + 2rem);
-  right: var(--margin);
-  bottom: max(14vh, 7.5rem);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  color: var(--champagne);
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 3vw, 3.4rem);
-  font-style: italic;
-  font-variant-numeric: tabular-nums;
+@media (min-width: 1024px) {
+  /* Les folios passent sous la colonne de lecture, comme les cartes du Parcours. */
+  .folios {
+    clip-path: inset(0 0 0 var(--column));
+  }
 }
 
 @media (max-width: 1023px) {
@@ -229,66 +281,129 @@
     min-height: 175svh;
   }
 
-  .folio {
-    width: min(44vw, 18rem);
-  }
-
-  .folio:nth-child(1) {
-    left: 7%;
-    top: 24vh;
-  }
-
-  .folio:nth-child(2) {
-    left: 29%;
-    top: 14vh;
-    width: min(46vw, 19rem);
-  }
-
-  .folio:nth-child(3) {
-    left: auto;
-    right: 5%;
-    top: 31vh;
-    width: min(40vw, 17rem);
-  }
-
-  .folioMeta {
-    min-height: 3.5rem;
-    padding-top: 0.45rem;
-  }
-
-  .folioMeta strong {
-    font-size: 0.95rem;
-  }
-
-  .folioYear {
-    font-size: 1.35rem;
-  }
-
-  .projectIndex {
-    width: calc(100% - var(--margin) * 2);
-    bottom: max(13vh, 7rem);
-  }
-
-  .projectIndex li {
-    grid-template-columns: 2rem 1fr;
-  }
-
-  .projectIndex li > span:last-child {
+  .stage::before {
     display: none;
   }
 
-  .journeyTitle {
+  .heading {
     left: auto;
     right: var(--margin);
+    padding-left: 0;
   }
 
-  .years {
-    left: calc(var(--margin) + 1.5rem);
-    bottom: 14vh;
+  .range {
+    top: calc(var(--margin) + 1.45rem);
+    right: auto;
+    left: var(--margin);
+  }
+
+  .guide {
+    top: 12svh;
+    right: var(--margin);
+    width: auto;
+  }
+
+  .statement {
+    max-width: 45ch;
+    margin: 0 0 0.7rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  /* L'index devient une jauge de trois traits ; le libellé dit lequel est lu. */
+  .index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .indexItem {
+    display: block;
+    height: 0.18rem;
+    padding: 0;
+    border: 0;
+    background: rgb(var(--ivory-rgb) / 0.22);
+    opacity: 1;
+    transition: background-color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+
+  .stage[data-count='1'] .indexItem:nth-child(1),
+  .stage[data-count='2'] .indexItem:nth-child(2),
+  .stage[data-count='3'] .indexItem:nth-child(3) {
+    background: var(--champagne);
+  }
+
+  .indexNo,
+  .indexName {
+    display: none;
+  }
+
+  .current {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.8rem 1.4rem;
-    font-size: clamp(1.4rem, 8vw, 2.6rem);
+    min-height: 1.15rem;
+    margin-top: 0.42rem;
+    color: var(--champagne);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+
+  /* Les trois libellés partagent une cellule : aucun ne pousse les autres. */
+  .current > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .stage[data-count='1'] .current > span:nth-child(1),
+  .stage[data-count='2'] .current > span:nth-child(2),
+  .stage[data-count='3'] .current > span:nth-child(3) {
+    visibility: visible;
+  }
+
+  /* Folios empilés à la place exacte des pages du Parcours : le dernier
+     tour de page découvre la carte 2021. */
+  .folio,
+  .folio:nth-child(n) {
+    left: var(--margin);
+    top: 22svh;
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 2 * var(--margin));
+    height: 64svh;
+    padding: 0.6rem 0.6rem 0;
+    box-shadow: 0 1.6rem 3.6rem rgb(0 0 0 / 0.3);
+  }
+
+  .folioWindow {
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .folioMeta {
+    flex: none;
+    min-height: 0;
+    padding: 0.7rem 0.15rem 0.8rem;
+  }
+
+  .folioName {
+    font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+  }
+
+  /* Plancher mobile de 12 px : la classe globale micro en donne 11. */
+  .folioMeta .folioNo {
+    font-size: 0.75rem;
+  }
+
+  .folioYear {
+    font-size: clamp(1.5rem, 7vw, 2.1rem);
+  }
+
+  .thread {
+    left: var(--margin);
+    top: 22vh;
+    bottom: 12vh;
   }
 }
 
