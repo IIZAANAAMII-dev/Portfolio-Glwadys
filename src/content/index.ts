@@ -126,17 +126,30 @@ export interface Content {
     eyebrow: string;
     lineOne: string;
     lineTwo: string;
+    /** Fragment de `lineTwo` qui reste à pleine encre quand le reste s'efface. */
+    keep: string;
     note: string;
   };
   contact: {
     heading: string;
+    /** Lignes composées à la main : un `\n` par coupe voulue. */
     statement: string;
     cta: string;
     email: string;
+    /** Bouton de copie de l'adresse : libellé au repos, puis confirmé. */
+    copy: string;
+    copied: string;
+    /** Nom accessible du bouton, et message annoncé une fois la copie faite. */
+    copyLabel: string;
+    copyStatus: string;
     linkedin: string;
     linkedinLabel: string;
     availability: string;
     axis: string;
+    /** Les deux villes de l'axe, pour l'heure locale. */
+    cities: { paris: string; seoul: string };
+    /** Intitulé lu avant les deux heures (non affiché). */
+    timeLabel: string;
     services: string;
     languages: string;
     backToTop: string;
@@ -169,7 +182,7 @@ const fr: Content = {
   },
   opening: {
     edition: 'Portfolio 2026',
-    axis: 'Paris ↔ Seoul',
+    axis: 'Paris\u00A0↔\u00A0Seoul',
     tagline: 'Je transforme les marques en histoires dont on se souvient.',
   },
   hero: {
@@ -180,7 +193,7 @@ const fr: Content = {
   social: {
     heading: 'Le contenu',
     front: 'Ce que l’on voit',
-    frontStatement: 'Donner une forme à l’attention.',
+    frontStatement: 'Donner une forme à\u00A0l’attention.',
     behind: 'Ce qui le tient',
     layers: ['Moodboard', 'Planning', 'Copy', 'Calendrier', 'Direction'],
     statement: 'Le cadre guide. Le message reste.',
@@ -211,7 +224,7 @@ const fr: Content = {
       { term: 'Audience', note: 'À qui l’on parle vraiment.' },
       { term: 'Positioning', note: 'La place que la marque occupe.' },
       { term: 'Tone', note: 'La voix qui la rend reconnaissable.' },
-      { term: 'Content', note: 'Ce qui est produit, et pourquoi.' },
+      { term: 'Content', note: 'Ce qui est produit, et\u00A0pourquoi.' },
       { term: 'Planning', note: 'Le rythme qui installe la présence.' },
       { term: 'Campaign', note: 'Le moment où tout converge.' },
     ],
@@ -231,16 +244,16 @@ const fr: Content = {
       {
         id: 'yuna',
         name: 'Yuna Bijoux',
-        role: 'Gestion de boutique & communication — alternance',
+        role: 'Gestion de boutique & communication\u00A0— alternance',
         place: 'Brest',
-        period: '2022 — 2023',
+        period: '2022–2023',
         summary:
-          'Valoriser des collections de bijoux raffinés : storytelling produit, création visuelle et engagement d’une audience sensible au détail.',
+          'Valoriser des collections de bijoux raffinés\u00A0: storytelling produit, création visuelle et engagement d’une audience sensible au détail.',
         skills: ['Social Media', 'Contenu visuel', 'Planning éditorial', 'Storytelling produit'],
         caseStudy: {
-          editorialDecision: 'Isoler le geste et le détail : un visuel principal, les macros en contrepoint.',
+          editorialDecision: 'Isoler le geste et le détail\u00A0: un visuel principal, les macros en contrepoint.',
           challenge:
-            'Faire sentir la finesse d’un bijou à travers un écran, sans perdre la proximité de la marque.',
+            'Faire sentir la finesse d’un bijou à\u00A0travers un écran, sans perdre la proximité de la marque.',
           direction:
             'Construire une ligne visuelle sobre autour du geste, de la matière et du détail, puis l’inscrire dans un calendrier cohérent.',
           outcome:
@@ -255,14 +268,14 @@ const fr: Content = {
       {
         id: 'mgc',
         name: 'Marseille Girls Club',
-        role: 'Community & Communication — bénévolat',
+        role: 'Community & Communication\u00A0— bénévolat',
         place: 'Marseille / hybride',
-        period: 'Avril 2024 — Avril 2025',
+        period: 'Avril 2024\u00A0– Avril 2025',
         summary:
-          'Animer et faire grandir un club féminin méditerranéen : formats scrapbook, couverture d’événements, engagement et authenticité.',
+          'Animer et faire grandir un club féminin méditerranéen\u00A0: formats scrapbook, couverture d’événements, engagement et authenticité.',
         skills: ['Community', 'Contenu digital', 'Événementiel', 'Cohérence de marque'],
         caseStudy: {
-          editorialDecision: 'Faire passer le collectif avant le format : alterner scènes partagées et cadrages plus proches.',
+          editorialDecision: 'Faire passer le collectif avant le format\u00A0: alterner scènes partagées et cadrages plus proches.',
           challenge:
             'Faire grandir une communauté locale sans lisser sa spontanéité ni son identité méditerranéenne.',
           direction:
@@ -281,9 +294,9 @@ const fr: Content = {
         name: 'Le Comptoir de Mathilde',
         role: 'Responsable adjointe de magasin',
         place: 'Marseille',
-        period: 'Octobre 2024 — Septembre 2026',
+        period: 'Octobre 2024\u00A0– Septembre 2026',
         summary:
-          'Immersion dans l’épicerie fine artisanale : conseil personnalisé, merchandising soigné et valorisation de marque en boutique.',
+          'Immersion dans l’épicerie fine artisanale\u00A0: conseil personnalisé, merchandising soigné et valorisation de marque en boutique.',
         skills: ['Expérience client', 'Merchandising', 'Storytelling de marque', 'Retail'],
         caseStudy: {
           editorialDecision: 'Partir de la matière, puis revenir au produit et au conseil en boutique.',
@@ -292,7 +305,7 @@ const fr: Content = {
           direction:
             'Relier merchandising, connaissance produit et attention portée au client dans une expérience cohérente.',
           outcome:
-            'Une compréhension concrète de la marque en situation : ce qui attire, ce qui rassure et ce qui déclenche le choix.',
+            'Une compréhension concrète de la marque en situation\u00A0: ce qui attire, ce qui rassure et ce qui déclenche le choix.',
           evidence: [
             { value: 'Retail', label: 'expérience en boutique' },
             { value: 'Produit', label: 'conseil personnalisé' },
@@ -304,7 +317,7 @@ const fr: Content = {
   },
   journey: {
     heading: 'Parcours',
-    statement: 'Des premiers contenus à la direction de marque. Six chapitres, un même fil.',
+    statement: 'Des premiers contenus à\u00A0la direction de marque. Six chapitres, un même\u00A0fil.',
     scrollHint: 'Défiler pour suivre son évolution',
     entries: [
       { year: '2021', label: 'Premiers contenus, premières marques', place: 'Freelance', chapter: 'Créer' },
@@ -312,7 +325,7 @@ const fr: Content = {
       { year: '2023', label: 'Bachelor commerce international & marketing', place: 'IPAC', chapter: 'Structurer' },
       { year: '2024', label: 'Retail, merchandising, marque', place: 'Le Comptoir de Mathilde', chapter: 'Expérimenter' },
       { year: '2025', label: 'Communauté et contenu', place: 'Marseille Girls Club', chapter: 'Rassembler' },
-      { year: '2026', label: 'Direction de contenu et de marque', place: 'Paris ↔ Seoul', chapter: 'Diriger' },
+      { year: '2026', label: 'Direction de contenu et de marque', place: 'Paris\u00A0↔\u00A0Seoul', chapter: 'Diriger' },
     ],
   },
   expertise: {
@@ -324,26 +337,33 @@ const fr: Content = {
       { term: 'Brand Communication', context: 'Positionnement, ton, cohérence.' },
       { term: 'Community', context: 'Animation, modération, relation, fidélisation.' },
       { term: 'Digital Marketing', context: 'Acquisition organique, campagnes, performance.' },
-      { term: 'International', context: 'Français, anglais, coréen. Paris ↔ Seoul.' },
+      { term: 'International', context: 'Français, anglais, coréen. Paris\u00A0↔\u00A0Seoul.' },
     ],
   },
   manifesto: {
     eyebrow: 'Manifeste / 08.5',
     lineOne: 'Construire une marque,',
     lineTwo: 'c’est décider de ce que l’on retiendra.',
+    keep: 'l’on retiendra.',
     note: 'Le reste est du bruit.',
   },
   contact: {
     heading: 'Contact',
-    statement: 'Créons quelque chose dont on se souvient.',
-    cta: 'Écrire à Glwadys',
+    statement: 'Créons quelque chose\ndont on se souvient.',
+    cta: 'Écrire à\u00A0Glwadys',
     email: EMAIL,
+    copy: 'Copier',
+    copied: 'Copié',
+    copyLabel: 'Copier l’adresse e-mail',
+    copyStatus: 'Adresse e-mail copiée',
     linkedin: LINKEDIN,
     linkedinLabel: 'LinkedIn',
-    availability: 'Disponible — Marseille & à distance',
-    axis: 'Paris ↔ Seoul',
-    services: 'Social media · Content · Brand communication',
-    languages: 'FR · EN · KO',
+    availability: 'Disponible\u00A0— Marseille & à\u00A0distance',
+    axis: 'Paris\u00A0↔\u00A0Seoul',
+    cities: { paris: 'Paris', seoul: 'Seoul' },
+    timeLabel: 'Heure locale',
+    services: 'Social media\u00A0· Content\u00A0· Brand communication',
+    languages: 'FR\u00A0·\u00A0EN\u00A0·\u00A0KO',
     backToTop: 'Revenir au début',
     copyright: '© 2026 Glwadys Dalleau',
   },
@@ -370,7 +390,7 @@ const en: Content = {
   },
   opening: {
     edition: 'Portfolio 2026',
-    axis: 'Paris ↔ Seoul',
+    axis: 'Paris\u00A0↔\u00A0Seoul',
     tagline: 'I turn brands into stories people remember.',
   },
   hero: {
@@ -432,9 +452,9 @@ const en: Content = {
       {
         id: 'yuna',
         name: 'Yuna Bijoux',
-        role: 'Store management & communication — work-study',
+        role: 'Store management & communication\u00A0— work-study',
         place: 'Brest',
-        period: '2022 — 2023',
+        period: '2022–2023',
         summary:
           'Bringing delicate jewellery collections forward: product storytelling, visual creation and engaging an audience that notices detail.',
         skills: ['Social Media', 'Visual Content', 'Editorial Planning', 'Product Storytelling'],
@@ -456,9 +476,9 @@ const en: Content = {
       {
         id: 'mgc',
         name: 'Marseille Girls Club',
-        role: 'Community & Communication — volunteer',
+        role: 'Community & Communication\u00A0— volunteer',
         place: 'Marseille / hybrid',
-        period: 'Avril 2024 — Avril 2025',
+        period: 'April 2024\u00A0– April 2025',
         summary:
           'Growing a Mediterranean women’s club: scrapbook formats, event coverage, engagement and authenticity.',
         skills: ['Community', 'Digital Content', 'Event Communication', 'Brand Consistency'],
@@ -482,7 +502,7 @@ const en: Content = {
         name: 'Le Comptoir de Mathilde',
         role: 'Assistant Store Manager & Customer Experience',
         place: 'Marseille',
-        period: 'October 2024 — September 2026',
+        period: 'October 2024\u00A0– September 2026',
         summary:
           'Immersed in artisanal fine food retail: personal advice, meticulous merchandising and in-store brand storytelling.',
         skills: ['Customer Experience', 'Merchandising', 'Brand Storytelling', 'Retail'],
@@ -513,7 +533,7 @@ const en: Content = {
       { year: '2023', label: 'Bachelor in international business & marketing', place: 'IPAC', chapter: 'Structure' },
       { year: '2024', label: 'Retail, merchandising, brand', place: 'Le Comptoir de Mathilde', chapter: 'Experience' },
       { year: '2025', label: 'Community and content', place: 'Marseille Girls Club', chapter: 'Connect' },
-      { year: '2026', label: 'Content and brand direction', place: 'Paris ↔ Seoul', chapter: 'Direct' },
+      { year: '2026', label: 'Content and brand direction', place: 'Paris\u00A0↔\u00A0Seoul', chapter: 'Direct' },
     ],
   },
   expertise: {
@@ -525,26 +545,33 @@ const en: Content = {
       { term: 'Brand Communication', context: 'Positioning, tone, consistency.' },
       { term: 'Community', context: 'Engagement, moderation, relationships, loyalty.' },
       { term: 'Digital Marketing', context: 'Organic growth, campaigns, performance.' },
-      { term: 'International', context: 'French, English, Korean. Paris ↔ Seoul.' },
+      { term: 'International', context: 'French, English, Korean. Paris\u00A0↔\u00A0Seoul.' },
     ],
   },
   manifesto: {
     eyebrow: 'Manifesto / 08.5',
     lineOne: 'Building a brand',
     lineTwo: 'means choosing what people will remember.',
+    keep: 'people will remember.',
     note: 'Everything else is noise.',
   },
   contact: {
     heading: 'Contact',
-    statement: 'Let’s make something people remember.',
+    statement: 'Let’s make something\npeople remember.',
     cta: 'Email Glwadys',
     email: EMAIL,
+    copy: 'Copy',
+    copied: 'Copied',
+    copyLabel: 'Copy the email address',
+    copyStatus: 'Email address copied',
     linkedin: LINKEDIN,
     linkedinLabel: 'LinkedIn',
-    availability: 'Available — Marseille & remote',
-    axis: 'Paris ↔ Seoul',
-    services: 'Social media · Content · Brand communication',
-    languages: 'FR · EN · KO',
+    availability: 'Available\u00A0— Marseille & remote',
+    axis: 'Paris\u00A0↔\u00A0Seoul',
+    cities: { paris: 'Paris', seoul: 'Seoul' },
+    timeLabel: 'Local time',
+    services: 'Social media\u00A0· Content\u00A0· Brand communication',
+    languages: 'FR\u00A0·\u00A0EN\u00A0·\u00A0KO',
     backToTop: 'Back to the beginning',
     copyright: '© 2026 Glwadys Dalleau',
   },
@@ -571,7 +598,7 @@ const ko: Content = {
   },
   opening: {
     edition: 'Portfolio 2026',
-    axis: '파리 ↔ 서울',
+    axis: '파리\u00A0↔\u00A0서울',
     tagline: '브랜드를 기억에 남는 이야기로 만듭니다.',
   },
   hero: {
@@ -633,9 +660,9 @@ const ko: Content = {
       {
         id: 'yuna',
         name: 'Yuna Bijoux',
-        role: 'Social Media & Communication — 인턴십',
+        role: 'Social Media & Communication\u00A0— 인턴십',
         place: '브레스트',
-        period: '2022 — 2023',
+        period: '2022–2023',
         summary:
           '섬세한 주얼리 컬렉션을 알리는 일. 제품 스토리텔링, 비주얼 제작, 디테일에 민감한 오디언스와의 관계 형성.',
         skills: ['Social Media', '비주얼 콘텐츠', '에디토리얼 기획', '제품 스토리텔링'],
@@ -657,9 +684,9 @@ const ko: Content = {
       {
         id: 'mgc',
         name: 'Marseille Girls Club',
-        role: '커뮤니티 & 커뮤니케이션 — 자원봉사',
+        role: '커뮤니티 & 커뮤니케이션\u00A0— 자원봉사',
         place: '마르세유 / 하이브리드',
-        period: 'Avril 2024 — Avril 2025',
+        period: '2024.04\u00A0– 2025.04',
         summary:
           '지중해 여성 커뮤니티의 성장. 스크랩북 포맷, 이벤트 기록, 참여와 진정성.',
         skills: ['커뮤니티', '디지털 콘텐츠', '이벤트 커뮤니케이션', '브랜드 일관성'],
@@ -681,8 +708,8 @@ const ko: Content = {
       {
         id: 'comptoir',
         name: 'Le Comptoir de Mathilde',
-        role: 'Customer Experience & Sales Support — 계약직',
-        period: '2024.10 — 2026.09',
+        role: 'Customer Experience & Sales Support\u00A0— 계약직',
+        period: '2024.10\u00A0– 2026.09',
         place: '마르세유',
         summary:
           '수공예 식품 리테일 현장. 맞춤 상담, 정교한 머천다이징, 매장에서의 브랜드 스토리텔링.',
@@ -714,7 +741,7 @@ const ko: Content = {
       { year: '2023', label: '국제 비즈니스 & 마케팅 학사', place: 'IPAC', chapter: '체계' },
       { year: '2024', label: '리테일, 머천다이징, 브랜드', place: 'Le Comptoir de Mathilde', chapter: '현장' },
       { year: '2025', label: '커뮤니티와 콘텐츠', place: 'Marseille Girls Club', chapter: '연결' },
-      { year: '2026', label: '콘텐츠 및 브랜드 디렉션', place: '파리 ↔ 서울', chapter: '방향' },
+      { year: '2026', label: '콘텐츠 및 브랜드 디렉션', place: '파리\u00A0↔\u00A0서울', chapter: '방향' },
     ],
   },
   expertise: {
@@ -726,26 +753,33 @@ const ko: Content = {
       { term: 'Brand Communication', context: '포지셔닝, 톤, 일관성.' },
       { term: 'Community', context: '참여, 모더레이션, 관계, 로열티.' },
       { term: 'Digital Marketing', context: '오가닉 성장, 캠페인, 퍼포먼스.' },
-      { term: 'International', context: '프랑스어, 영어, 한국어. 파리 ↔ 서울.' },
+      { term: 'International', context: '프랑스어, 영어, 한국어. 파리\u00A0↔\u00A0서울.' },
     ],
   },
   manifesto: {
     eyebrow: 'Manifesto / 08.5',
     lineOne: '브랜드를 만든다는 것은,',
     lineTwo: '사람들이 무엇을 기억할지 결정하는 일입니다.',
+    keep: '사람들이 무엇을 기억할지',
     note: '나머지는 소음입니다.',
   },
   contact: {
     heading: '연락',
-    statement: '기억에 남는 것을 함께 만들어요.',
+    statement: '기억에 남는 것을\n함께 만들어요.',
     cta: '이메일 보내기',
     email: EMAIL,
+    copy: '복사',
+    copied: '복사됨',
+    copyLabel: '이메일 주소 복사',
+    copyStatus: '이메일 주소를 복사했습니다',
     linkedin: LINKEDIN,
     linkedinLabel: 'LinkedIn',
-    availability: '가능 — 마르세유 및 원격',
-    axis: '파리 ↔ 서울',
-    services: 'Social media · Content · Brand communication',
-    languages: 'FR · EN · KO',
+    availability: '가능\u00A0— 마르세유 및 원격',
+    axis: '파리\u00A0↔\u00A0서울',
+    cities: { paris: '파리', seoul: '서울' },
+    timeLabel: '현지 시각',
+    services: 'Social media\u00A0· Content\u00A0· Brand communication',
+    languages: 'FR\u00A0·\u00A0EN\u00A0·\u00A0KO',
     backToTop: '처음으로 돌아가기',
     copyright: '© 2026 Glwadys Dalleau',
   },

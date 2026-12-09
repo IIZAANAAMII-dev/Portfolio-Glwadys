@@ -1,23 +1,30 @@
 .act {
   position: relative;
-  /* The contact sheet is the same physical page as Expertise's final frame.
-     Pulling it over that frame turns the duplicate into a DOM handoff. */
+  /* La feuille du manifeste est la même feuille physique que la dernière
+     image d'Expertise : l'acte remonte d'un écran pour s'y superposer. */
   margin-top: -100svh;
   overflow: clip;
   background: var(--wood-brown);
   color: var(--ink);
 }
 
+/* Expertise (z-index 2) garde la main tant que son film tourne. Au raccord,
+   la vraie feuille passe devant sa copie figée : plus jamais deux manifestes. */
+.act[data-seated='true'] {
+  z-index: 3;
+}
+
 /* ============================================================
-   08.5 — MANIFESTO
-   Geometry is contractual: Expertise renders the same sheet in its last
-   frame. Do not change insets, title metrics or positions here without
-   changing ActExpertise's handoff layer in the same commit.
+   08.5 — MANIFESTE
+   Géométrie contractuelle : Expertise rend la même feuille dans sa dernière
+   image (.handoffLayer). Marges, titre et positions ne changent ici qu'avec
+   ActExpertise, dans le même commit.
    ============================================================ */
 
 .manifestoSection {
   position: relative;
-  min-height: 156svh;
+  /* 100 posé + 56 de lecture + 100 pendant que la couverture monte dessus. */
+  min-height: 256svh;
 }
 
 .manifestoStage,
@@ -27,9 +34,10 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 45%, rgb(var(--champagne-rgb) / 0.08), transparent 40%),
-    var(--wood-brown);
+}
+
+.manifestoStage {
+  background: var(--wood-brown);
 }
 
 .manifestoPage,
@@ -41,6 +49,8 @@
 
 .manifestoPage {
   inset: 0 clamp(1rem, 3vw, 2.75rem);
+  /* Sans ombre, comme la copie d'Expertise : le relais est invisible. */
+  box-shadow: none;
 }
 
 .manifestoPage::before {
@@ -66,28 +76,22 @@
   pointer-events: none;
 }
 
-.manifestoEyebrow,
-.manifestoEdition,
-.manifestoAxis {
+.manifestoMeta {
   position: absolute;
-  z-index: var(--z-sticky);
-}
-
-.manifestoEyebrow {
   top: var(--margin);
   left: var(--margin);
-}
-
-.manifestoEdition {
-  top: var(--margin);
-  right: var(--margin);
+  right: calc(var(--margin) + clamp(2.5rem, 5vw, 5rem));
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
 }
 
 .manifestoTitle {
   position: absolute;
+  top: 18%;
   left: var(--margin);
   right: var(--margin);
-  top: 18%;
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(3.2rem, 8.2vw, 9.75rem);
   font-style: italic;
@@ -96,11 +100,8 @@
   letter-spacing: -0.038em;
 }
 
-.manifestoLine > span {
-  display: block;
-}
-
 .manifestoLine {
+  display: block;
   margin-bottom: -0.1em;
   padding-bottom: 0.1em;
 }
@@ -113,37 +114,40 @@
 
 .manifestoRule {
   position: absolute;
-  left: var(--margin);
   right: var(--margin);
   bottom: 21%;
+  left: var(--margin);
   height: 1px;
   background: rgb(var(--ink-rgb) / 0.2);
-  transform-origin: left center;
 }
 
 .manifestoNote {
   position: absolute;
-  left: 48%;
   bottom: 11%;
+  left: 48%;
   max-width: 17ch;
+  margin: 0;
   color: var(--rich-wine);
   rotate: -3deg;
 }
 
 .manifestoAxis {
+  position: absolute;
   right: var(--margin);
   bottom: var(--margin);
 }
 
 /* ============================================================
-   09 — BACK COVER
-   One masthead, one woven house label (the email CTA), one colophon.
-   The sheet is a flow layout, never a stack of absolute fragments, so
-   every locale and every viewport height resolves without collisions.
+   09 — QUATRIÈME DE COUVERTURE
+   Un titre, une étiquette tissée (le courriel), un colophon. La feuille est
+   une mise en page en flux : chaque langue et chaque hauteur d'écran se
+   résout sans collision.
    ============================================================ */
 
 .contactSection {
   position: relative;
+  /* La couverture monte par-dessus le manifeste resté en place. */
+  margin-top: -100svh;
   min-height: 116svh;
 }
 
@@ -151,6 +155,7 @@
   --fold: clamp(2.5rem, 5vw, 5rem);
   --pad-top: clamp(1rem, 3.4svh, 2.4rem);
   --pad-bottom: clamp(0.75rem, 2.4svh, 1.6rem);
+  --mast-air: clamp(0.75rem, 3svh, 2.5rem);
 
   inset: clamp(1rem, 3vw, 2.75rem);
   display: grid;
@@ -160,8 +165,8 @@
   container: page / inline-size;
 }
 
-/* Laid paper + a warm falloff toward the edges: the last sheet is the most
-   handled one. Decorative only, below every text layer. */
+/* Papier vergé et un léger voile vers les bords : la dernière feuille est la
+   plus manipulée. Décor seulement, sous tous les textes. */
 .lastPage::before {
   content: '';
   position: absolute;
@@ -174,7 +179,7 @@
   pointer-events: none;
 }
 
-/* Turned corner, shared with the manifesto sheet. */
+/* Coin replié, partagé avec la feuille du manifeste. */
 .lastPage::after {
   content: '';
   position: absolute;
@@ -193,7 +198,7 @@
   z-index: var(--z-media);
 }
 
-/* ---------- Trim marks ---------- */
+/* ---------- Traits de coupe ---------- */
 
 .lastPage > .mark {
   position: absolute;
@@ -224,7 +229,7 @@
   border-bottom-width: 1px;
 }
 
-/* ---------- Running head ---------- */
+/* ---------- Titre courant ---------- */
 
 .runningHead {
   display: flex;
@@ -234,44 +239,75 @@
   color: rgb(var(--ink-rgb) / 0.72);
 }
 
-/* ---------- Masthead ---------- */
+.runningTitle {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* ---------- Titre ---------- */
+
+.mastheadSlot {
+  /* Conteneur de taille : le titre connaît la largeur ET la hauteur libres. */
+  container: mast / size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+}
 
 .masthead {
-  align-self: end;
+  /* Métriques de la fonte livrée, en em de « DALLEAU » (coupe display,
+     crénage compris) : largeur d'encre et approche gauche. Le corps est donc
+     exact en CSS pur, à toute largeur, sans mesure ni saut au chargement. */
+  --dalleau-ink: 4.5411;
+  --dalleau-lsb: 0.0189;
+
   margin: 0;
-  padding-top: clamp(1rem, 4svh, 3rem);
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-size: 19.5vw;
+  /* Pleine justification ; si la hauteur manque, le corps baisse et
+     l'interlettrage (plus bas) rattrape la largeur. 1.25 = hauteur du bloc. */
+  font-size: min(calc(100cqi / var(--dalleau-ink)), calc((100cqb - var(--mast-air)) / 1.25));
   font-weight: 400;
+  line-height: 1;
 }
 
 .given {
   position: relative;
   z-index: 2;
-  /* The italic descender dips into the capitals below: one signature,
-     not two stacked words. */
-  margin-bottom: -0.36em;
-  padding: 0 0.12em 0.02em clamp(0.25rem, 2.2cqi, 2.5rem);
-  font-size: min(10cqi, 12.5svh);
+  display: block;
+  /* « Glwadys » flotte juste au-dessus des capitales : seule la boucle du y
+     descend, dans le blanc entre le A et le L. */
+  margin-bottom: -0.151em;
+  font-size: 0.46em;
   font-style: italic;
-  line-height: 1.16;
+  line-height: 1;
   letter-spacing: -0.03em;
+  white-space: nowrap;
   color: var(--rich-wine);
 }
 
 .given > span {
   display: inline-block;
-  padding-right: 0.08em;
+  /* L'encre du G s'aligne sur le fût du D. */
+  margin-left: -0.054em;
+  padding-right: 0.12em;
 }
 
 .family {
+  /* Hauteur limitée : les capitales s'espacent pour tenir toute la justification. */
+  --track: max(0px, min(0.34em, calc((100cqi - var(--dalleau-ink) * 1em) / 6)));
+
   position: relative;
   z-index: 1;
-  /* --family-fit is measured in JS so the surname spans the exact measure
-     of the sheet once Bodoni has loaded; 21cqi is the pre-font estimate. */
-  font-size: min(var(--family-fit, 21cqi), var(--family-cap, 30svh));
+  display: block;
+  /* Masque de la levée : coupe en haut et en bas, jamais les empattements. */
+  clip-path: inset(0 -1em);
+  /* Coupe display à toute taille : les chasses restent proportionnelles. */
+  font-variation-settings: 'opsz' 96;
   line-height: 0.86;
-  letter-spacing: 0;
+  letter-spacing: var(--track);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
@@ -279,10 +315,10 @@
 
 .family > span {
   display: inline-block;
-  padding-top: 0.02em;
+  margin-left: calc(var(--dalleau-lsb) * -1em);
 }
 
-/* ---------- Double rule ---------- */
+/* ---------- Double filet ---------- */
 
 .rules {
   display: grid;
@@ -304,7 +340,7 @@
   transform-origin: right center;
 }
 
-/* ---------- Body: statement / label / colophon ---------- */
+/* ---------- Corps : phrase / étiquette / colophon ---------- */
 
 .body {
   display: grid;
@@ -313,8 +349,16 @@
   gap: clamp(1.5rem, 3.4vw, 4rem);
 }
 
+.statementBar {
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 1.1rem;
+  background: var(--rich-wine);
+  transform-origin: left center;
+}
+
 .statement {
-  max-width: 14ch;
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.55rem, min(2.5vw, 4.4svh), 2.75rem);
@@ -322,28 +366,33 @@
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.025em;
-  text-wrap: balance;
   color: var(--ink);
 }
 
-.statement::before {
-  content: '';
+/* Une ligne composée = un masque. La marge négative rend la place prise par
+   le rembourrage, qui garde les jambages et le débord de l'italique. */
+.statementLine {
   display: block;
-  width: 2.5rem;
-  height: 2px;
-  margin-bottom: 1.1rem;
-  background: var(--rich-wine);
+  overflow: hidden;
+  margin: 0 -0.12em -0.16em;
+  padding: 0 0.12em 0.16em;
+}
+
+.statementLine > span {
+  display: block;
 }
 
 :global(body[data-locale='ko']) .statement {
-  max-width: 13em;
   font-family: var(--font-kr);
   font-size: clamp(1.3rem, min(1.9vw, 3.6svh), 2.1rem);
   font-style: normal;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.03em;
+  word-break: keep-all;
 }
+
+/* ---------- Étiquette ---------- */
 
 .labelSlot {
   position: relative;
@@ -352,7 +401,7 @@
   container: label / inline-size;
 }
 
-/* The shadow lives on its own layer so the "press" is opacity + scale only. */
+/* L'ombre vit sur son propre calque : la « pose » n'anime qu'opacité et échelle. */
 .labelShadow {
   position: absolute;
   inset: 4% 2% 0;
@@ -363,14 +412,25 @@
   pointer-events: none;
 }
 
-.label {
+.labelLay {
   position: relative;
   z-index: 1;
+}
+
+/* Zone d'attraction plus large que l'objet qu'elle porte. */
+.labelMagnet {
+  margin: -0.9rem;
+  padding: 0.9rem;
+}
+
+.label {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: clamp(0.7rem, 1.6svh, 1.05rem);
   padding: clamp(1.05rem, 2.2svh, 1.6rem) clamp(1.15rem, 5.4cqi, 2rem);
   background-color: var(--rich-wine);
-  /* Woven ground: warp, weft and a soft sheen. Folded ends darken the edges. */
+  /* Fond tissé : chaîne, trame et un reflet doux. Les bords repliés foncent. */
   background-image:
     linear-gradient(162deg, rgb(255 255 255 / 0.07), transparent 38%, rgb(0 0 0 / 0.14)),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
@@ -380,23 +440,67 @@
     inset -0.4rem 0 0 rgb(0 0 0 / 0.16),
     inset 0 0 0 1px rgb(0 0 0 / 0.22);
   color: var(--ivory);
-  text-decoration: none;
-  transform: rotate(-1.4deg);
-  transition:
-    translate 220ms var(--ease-move),
-    scale 140ms var(--ease-move);
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
+  /* Rotation de repos en propriété individuelle : la pose (GSAP) et
+     l'inclinaison au pointeur vivent sur les calques parents. */
+  rotate: -1.4deg;
+  transition: scale var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
 }
 
-/* Stitching. */
+/* Surpiqûre. */
 .label::before {
   content: '';
   position: absolute;
   inset: 0.45rem 0.7rem;
+  z-index: -1;
   border: 1px dashed rgb(var(--champagne-rgb) / 0.55);
   pointer-events: none;
+  transition: border-color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.labelGloss {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.labelSheen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  margin: -35% 0 0 -35%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.2), transparent 62%);
+  opacity: 0;
+  transition: opacity var(--dur-snap, 0.35s) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* Le lien couvre toute l'étiquette ; le bouton de copie passe au-dessus. */
+.labelLink {
+  display: grid;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.labelLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.labelLink:focus-visible {
+  outline: none;
+}
+
+.labelLink:focus-visible::after {
+  outline: 2px solid var(--rich-wine);
+  outline-offset: 6px;
 }
 
 .labelTop,
@@ -405,6 +509,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .labelTop {
@@ -413,16 +519,54 @@
   color: var(--champagne);
 }
 
+/* Libellé qui roule dans son masque : la seconde copie attend dessous. */
 .labelCta {
+  display: block;
+  overflow: hidden;
   margin-right: auto;
   color: var(--ivory);
 }
 
+.roll {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  transition: transform var(--dur-flourish, 850ms) var(--ease-reveal);
+}
+
+.roll::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+/* Flèches en Inter Tight dans les trois langues : jamais une fonte de repli. */
+.labelArrow,
+.linkArrow,
+.arrow {
+  font-family: var(--font-inter-tight, 'Inter Tight'), 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+}
+
 .labelArrow {
-  display: inline-block;
+  display: block;
+  overflow: hidden;
   font-size: 1rem;
   line-height: 1;
-  transition: translate 220ms var(--ease-move);
+}
+
+.labelArrow > span {
+  position: relative;
+  display: block;
+  transition: transform var(--dur-flourish, 850ms) var(--ease-reveal);
+}
+
+.labelArrow > span::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  right: 100%;
 }
 
 .labelEmail {
@@ -438,33 +582,116 @@
 }
 
 .labelFoot {
-  font-size: 0.625rem;
-  color: rgb(var(--ivory-rgb) / 0.74);
+  position: relative;
+  z-index: 2;
+  align-items: center;
+  color: rgb(var(--ivory-rgb) / 0.78);
+  pointer-events: none;
 }
 
+.copy {
+  position: relative;
+  display: block;
+  padding: 0;
+  color: var(--champagne);
+  letter-spacing: inherit;
+  text-transform: inherit;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* Cible de 44 px sans épaissir l'étiquette. */
+.copy::before {
+  content: '';
+  position: absolute;
+  inset: -1rem -0.9rem;
+}
+
+.copyRoll {
+  display: grid;
+  justify-items: end;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(var(--champagne-rgb) / 0.5);
+}
+
+.copyRoll > span {
+  grid-area: 1 / 1;
+  transition:
+    transform var(--dur-base, 0.6s) var(--ease-reveal),
+    opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.copyRoll > span:last-child {
+  color: var(--ivory);
+  transform: translateY(110%);
+}
+
+.copy[data-state='done'] .copyRoll > span:first-child {
+  transform: translateY(-110%);
+}
+
+.copy[data-state='done'] .copyRoll > span:last-child {
+  transform: none;
+}
+
+/* Heure : le chiffre qui change monte dans un masque, sans décaler la ligne. */
+.tick {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.3;
+}
+
+.tickChar {
+  display: inline-block;
+}
+
+/* Appui : la feuille tissée s'enfonce, le libellé pressé pâlit. */
 .label:active {
   scale: 0.985;
 }
 
-.label:focus-visible {
-  outline: 2px solid var(--rich-wine);
-  outline-offset: 6px;
+.copy:active .copyRoll > span {
+  opacity: 0.6;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .label:hover {
-    translate: 0 -3px;
+  .label:hover .roll {
+    transform: translateY(-100%);
   }
 
-  .label:hover .labelArrow {
-    translate: 2px -2px;
+  .label:hover .labelArrow > span {
+    transform: translate(100%, -100%);
   }
 
-  .linkedin:hover,
-  .backTop:hover {
-    text-decoration-color: currentColor;
+  .label:hover::before {
+    border-color: rgb(var(--champagne-rgb) / 0.95);
+  }
+
+  .label:hover .labelSheen {
+    opacity: 1;
+  }
+
+  .copy:hover {
+    color: var(--ivory);
   }
 }
+
+.labelLink:focus-visible .roll {
+  transform: translateY(-100%);
+}
+
+.labelLink:focus-visible .labelArrow > span {
+  transform: translate(100%, -100%);
+}
+
+.copy:focus-visible {
+  color: var(--ivory);
+}
+
+/* ---------- Colophon ---------- */
 
 .colophon {
   display: grid;
@@ -484,7 +711,58 @@
   font-weight: 500;
   line-height: 1.35;
   color: var(--ink);
-  text-wrap: balance;
+}
+
+/* Pastille de disponibilité : deux battements à l'arrivée, puis immobile. */
+.dot {
+  position: relative;
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  background: var(--rich-wine);
+  vertical-align: 0.12em;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--rich-wine);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tickChar[data-rise='true'] {
+    animation: tick-rise 0.55s var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+
+  /* Tampon : la feuille répond dans l'image, puis se repose. */
+  .label[data-copied='true'] {
+    animation: stamp 0.34s var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+
+  .label[data-copied='true']::before {
+    border-color: rgb(var(--ivory-rgb) / 0.9);
+  }
+
+  .act[data-live='true'] .dot::after {
+    animation: pulse 2.2s var(--ease-move) 0.7s 2 both;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
 }
 
 .services {
@@ -492,32 +770,136 @@
   font-size: 0.875rem;
   line-height: 1.4;
   color: rgb(var(--ink-rgb) / 0.74);
-  text-wrap: pretty;
 }
 
-.languages {
-  color: var(--rich-wine);
-}
-
-.linkedin,
-.backTop {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 0.35em;
-  min-height: 44px;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-  text-decoration-color: rgb(var(--ink-rgb) / 0.3);
-  touch-action: manipulation;
-}
-
-.linkedin {
+/* Heure locale des deux villes : chiffres tabulaires, largeur stable. */
+.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15em 0.7em;
+  padding-top: 0.35rem;
   color: var(--ink);
 }
 
-/* ---------- Foot ---------- */
+.clockCity {
+  white-space: nowrap;
+}
+
+.clockCity > time {
+  margin-left: 0.55em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rich-wine);
+}
+
+.arrow {
+  color: rgb(var(--ink-rgb) / 0.5);
+}
+
+.colophonLinks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.languages {
+  color: rgb(var(--ink-rgb) / 0.72);
+  white-space: nowrap;
+}
+
+/* ---------- Liens : filet qui se trace, flèche qui avance ---------- */
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.linkText {
+  position: relative;
+  padding-block: 0.35em;
+}
+
+.linkText::before,
+.linkText::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Filet de repos, discret : le lien se lit sans survol. */
+.linkText::before {
+  opacity: 0.28;
+}
+
+.linkText::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-flourish, 850ms) var(--ease-reveal);
+}
+
+.linkArrow {
+  display: block;
+  line-height: 1;
+}
+
+.linkArrow > span {
+  display: block;
+  transition: transform var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .linkText::after {
+    transform: scaleX(1);
+  }
+
+  .link:hover .linkArrow > span {
+    transform: translate(4px, -4px);
+  }
+
+  .link:hover .linkArrowUp > span {
+    transform: translateY(-6px);
+  }
+
+  /* Le lien survolé reste à pleine encre, l'autre s'efface. */
+  .lastPage:has(.link:hover) .link:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+.link:focus-visible .linkText::after {
+  transform: scaleX(1);
+}
+
+.link:focus-visible .linkArrow > span {
+  transform: translate(4px, -4px);
+}
+
+.link:focus-visible .linkArrowUp > span {
+  transform: translateY(-6px);
+}
+
+/* Appui : le texte pâlit et la flèche revient. */
+.link:active .linkText {
+  opacity: 0.55;
+}
+
+.link:active .linkArrow > span {
+  transform: none;
+}
+
+/* ---------- Pied ---------- */
 
 .foot {
   display: flex;
@@ -533,13 +915,12 @@
 
 .backTop {
   color: var(--rich-wine);
-  text-decoration-color: rgb(var(--oxblood-rgb) / 0.35);
 }
 
 /* ============================================================
-   TABLET / PHONE — recomposed as a single column that may grow
-   taller than the viewport. The page carries the nav/locale band as
-   paper margin instead of hiding content beneath it.
+   TABLETTE / TÉLÉPHONE — une seule colonne, qui peut dépasser l'écran.
+   La feuille porte la bande de navigation comme une marge de papier au
+   lieu de cacher du contenu dessous.
    ============================================================ */
 
 @media (max-width: 1023px) {
@@ -555,8 +936,8 @@
   }
 
   .manifestoLine:last-child {
-    padding-left: 0;
     margin-top: 0.3em;
+    padding-left: 0;
     text-align: left;
   }
 
@@ -565,12 +946,12 @@
   }
 
   .manifestoNote {
-    left: var(--margin);
     bottom: 13%;
+    left: var(--margin);
   }
 
   .contactSection {
-    min-height: 0;
+    min-height: 100svh;
   }
 
   .stage {
@@ -595,27 +976,34 @@
     bottom: calc(var(--control-clearance) - 1.6rem);
   }
 
-  .masthead {
-    padding-top: clamp(2.5rem, 9svh, 5rem);
+  /* Plancher de 12 px pour les petites capitales sur téléphone. */
+  .runningHead,
+  .labelTop,
+  .labelFoot,
+  .clock,
+  .languages,
+  .link,
+  .foot {
+    font-size: 0.75rem;
   }
 
-  .given {
-    margin-bottom: -0.3em;
-    font-size: 14.5cqi;
+  /* Hauteur libre : seule la largeur dimensionne le titre. */
+  .mastheadSlot {
+    container-type: inline-size;
+    padding-top: clamp(1.5rem, 5svh, 4.5rem);
   }
 
   .rules {
-    margin-block: 1rem 1.75rem;
+    margin-block: 1rem 1.6rem;
   }
 
   .body {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 1.9rem;
+    gap: 1.5rem;
   }
 
   .statement {
-    max-width: 15ch;
     font-size: clamp(1.5rem, 7.2vw, 2.4rem);
   }
 
@@ -630,31 +1018,15 @@
   }
 
   .colophon {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
-  }
-
-  .colophon > * {
-    grid-column: 1 / -1;
-  }
-
-  .colophon > .languages {
-    grid-column: 1;
-    align-self: center;
-  }
-
-  .colophon > .linkedin {
-    grid-column: 2;
-    grid-row: 3;
+    gap: 0.5rem;
   }
 
   .foot {
-    padding-top: 1.25rem;
+    padding-top: 0.75rem;
   }
 }
 
 @media (max-width: 479px) {
-  .manifestoEdition,
   .runningEdition {
     display: none;
   }
@@ -663,18 +1035,16 @@
     gap: 0.7rem;
   }
 
-  .labelFoot {
-    letter-spacing: 0.12em;
-  }
-
+  /* Deux lignes franches plutôt que deux libellés qui se replient. */
   .foot {
-    flex-direction: row-reverse;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
   }
 }
 
 @media (max-width: 359px) {
-  /* At 320px the exact user email must read as ONE intact line: old typography
-     wrapped only the terminal 'm', which looked like a broken luxury label. */
+  /* À 320 px l'adresse doit se lire d'un seul tenant. */
   .labelEmail {
     font-size: clamp(0.85rem, 5.15cqi, 0.98rem);
     letter-spacing: -0.03em;
@@ -682,14 +1052,8 @@
     overflow-wrap: normal;
   }
 
-  .labelTop > span:first-child {
+  .labelNumber {
     display: none;
-  }
-
-  .foot {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: 0.25rem;
   }
 }
 
@@ -701,6 +1065,7 @@
   .manifestoSection,
   .contactSection {
     min-height: 100svh;
+    margin-top: 0;
   }
 
   .manifestoStage,
@@ -711,9 +1076,28 @@
   .manifestoFold {
     display: none;
   }
+}
 
-  .label,
-  .labelArrow {
-    transition: none;
+@keyframes tick-rise {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes stamp {
+  0% {
+    scale: 1;
+  }
+
+  9% {
+    scale: 1.02;
+  }
+
+  100% {
+    scale: 1;
   }
 }
