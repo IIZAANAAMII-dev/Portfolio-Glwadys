@@ -1,0 +1,122 @@
+/* Obturateur : la coupe entre deux actes reprend le geste de l'ouverture.
+   L'image se referme sur un filet, puis se rouvre depuis ce filet. */
+
+.shutter {
+  /* 0 = fermé · 1 = ouvert. Seule valeur animée, sur ce seul élément. */
+  --slit: 1;
+  --gap: calc(var(--slit) * 50%);
+  /* Même noir chaud que le film d'ouverture : la coupe est un vrai noir de cinéma. */
+  --cut-ink: #0b0908;
+
+  position: fixed;
+  inset: 0;
+  /* Sous le grain et la navigation : la matière et le repère restent posés. */
+  z-index: calc(var(--z-grain) - 1);
+  background: var(--cut-ink);
+  color: var(--paper);
+  pointer-events: none;
+  visibility: hidden;
+  /* Le geste est piloté image par image. Sans cela, la règle globale « reduced
+     motion » (transition de 0,01 ms sur tout) laissait l'écran à 82–97 %
+     d'opacité au moment du saut : la page bougeait à travers. */
+  transition: none;
+  /* Une fenêtre rectangulaire percée dans l'encre, de pleine largeur. */
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    0 calc(50% - var(--gap)),
+    100% calc(50% - var(--gap)),
+    100% calc(50% + var(--gap)),
+    0 calc(50% + var(--gap)),
+    0 calc(50% - var(--gap))
+  );
+}
+
+.shutter[data-state='closing'],
+.shutter[data-state='covered'],
+.shutter[data-state='opening'] {
+  visibility: visible;
+}
+
+/* Tant que l'image est masquée, rien dessous ne doit recevoir de clic. */
+.shutter[data-state='closing'],
+.shutter[data-state='covered'] {
+  pointer-events: auto;
+}
+
+/* Lien profond, retour, changement de langue : fermé dès la première
+   peinture, avant l'hydratation (attribut posé par le script du <head>). */
+:global(html[data-cut='boot']) .shutter {
+  --slit: 0;
+  visibility: visible;
+  pointer-events: auto;
+  /* Si le script ne prenait jamais la main, la page ne reste pas noire. */
+  animation: release 0s linear 8s forwards;
+}
+
+@keyframes release {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---------- LE FILET ET LE CARTON ---------- */
+
+.rule {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(var(--champagne-rgb) / 0.25);
+}
+
+/* Le carton est imprimé sur les lames : pas de fondu, il apparaît quand
+   elles se referment sur lui et l'ouverture le tranche. */
+.slate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  justify-items: center;
+  padding-inline: var(--margin);
+  text-align: center;
+  visibility: hidden;
+}
+
+.shutter[data-slate='on'] .slate,
+:global(html[data-cut='boot']) .slate {
+  visibility: inherit;
+}
+
+/* Les neuf cartons sont dans le HTML ; un seul est désigné, sur <html> :
+   par le script de démarrage avant l'hydratation, puis par la coupe. */
+.entry {
+  display: none;
+}
+
+:global(html[data-cut-act='act-opening']) .entry[data-slate-act='act-opening'],
+:global(html[data-cut-act='act-social']) .entry[data-slate-act='act-social'],
+:global(html[data-cut-act='act-phone']) .entry[data-slate-act='act-phone'],
+:global(html[data-cut-act='act-immersion']) .entry[data-slate-act='act-immersion'],
+:global(html[data-cut-act='act-process']) .entry[data-slate-act='act-process'],
+:global(html[data-cut-act='act-work']) .entry[data-slate-act='act-work'],
+:global(html[data-cut-act='act-journey-scene']) .entry[data-slate-act='act-journey-scene'],
+:global(html[data-cut-act='act-expertise']) .entry[data-slate-act='act-expertise'],
+:global(html[data-cut-act='act-contact']) .entry[data-slate-act='act-contact'] {
+  display: contents;
+}
+
+.index {
+  align-self: end;
+  padding-bottom: var(--space-related);
+  color: var(--champagne);
+}
+
+.name {
+  align-self: start;
+  padding-top: var(--space-related);
+}

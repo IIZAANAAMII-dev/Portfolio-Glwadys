@@ -1,0 +1,29 @@
+/* ============================================================
+   CHANGEMENT DE LANGUE — d'un document à l'autre
+   ============================================================
+   L'ancienne page part obturateur fermé, carton de l'acte affiché ; la
+   nouvelle naît fermée sur le même carton, traduit. Là où le navigateur
+   sait le faire, il fond l'un dans l'autre au lieu de couper : le filet et
+   le numéro d'acte restent en place, seul l'intitulé change de langue.
+   Amélioration progressive : sans prise en charge, la bascule reste nette.
+   Aucune transition sous « reduced motion ». */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Même durée et même courbe des deux côtés : la somme des opacités reste
+   égale à 1, ce qui ne change pas d'une langue à l'autre ne bouge pas. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-snap, 0.35s);
+  animation-timing-function: var(--ease-handoff, cubic-bezier(0.65, 0, 0.35, 1));
+}
+
+/* Le fondu ne retient pas les clics : la page d'arrivée reste seule juge. */
+::view-transition {
+  pointer-events: none;
+}

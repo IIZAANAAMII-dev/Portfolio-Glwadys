@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { getContent } from '@/content';
 import { htmlLang, isLocale, locales, type Locale } from '@/content/locales';
+import { ActCut } from '@/shell/ActCut';
 import { CustomCursor } from '@/shell/CustomCursor';
 import { Grain } from '@/shell/Grain';
 import { SmoothScroll } from '@/shell/SmoothScroll';
@@ -12,6 +13,30 @@ import { fontVariables, KOREAN_FONT_CSS } from '../fonts';
 
 import '@/styles/tokens.css';
 import '@/styles/base.css';
+import '../transitions.css';
+
+/**
+ * Exécuté pendant le parsing, avant la première peinture.
+ * - La restauration du scroll est reprise au navigateur : il replacerait la
+ *   page avant que les films aient leur hauteur (voir `ActCut`).
+ * - Un lien profond vers un acte démarre obturateur fermé, carton de l'acte
+ *   affiché : on ne voit jamais le haut de page avant le saut.
+ */
+const BOOT_SCRIPT =
+  "(function(){try{history.scrollRestoration='manual';" +
+  'var m=/^#(act-(?!opening$)[\\w-]+)$/.exec(location.hash);' +
+  "if(m){var d=document.documentElement;d.setAttribute('data-cut','boot');d.setAttribute('data-cut-act',m[1])}" +
+  '}catch(e){}})()';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // La capsule de navigation lit `env(safe-area-inset-bottom)` : sans `cover`,
+  // cette valeur reste nulle sur les téléphones à encoche.
+  viewportFit: 'cover',
+  // Encre du film d'ouverture : la barre du navigateur prolonge le premier plan.
+  themeColor: '#0b0908',
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -59,19 +84,39 @@ export default async function LocaleLayout({
 
   const typed: Locale = locale;
   const content = getContent(typed);
+  // Les neuf actes, dans l'ordre et avec les intitulés de la navigation.
+  const actNames = [
+    content.nav.home,
+    content.social.heading,
+    content.phone.heading,
+    content.immersion.heading,
+    content.process.heading,
+    content.work.heading,
+    content.journey.heading,
+    content.expertise.heading,
+    content.contact.heading,
+  ];
 
   return (
+    // `suppressHydrationWarning` : le script ci-dessous pose `data-cut` et
+    // `data-cut-act` sur <html> avant l'hydratation, React doit garder le DOM tel quel.
     <html lang={htmlLang[typed]} className={fontVariables} suppressHydrationWarning>
-      {typed === 'ko' && (
-        <head>
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          <link rel="stylesheet" href={KOREAN_FONT_CSS} />
-        </head>
-      )}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        {typed === 'ko' && (
+          <>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+            <link rel="stylesheet" href={KOREAN_FONT_CSS} />
+          </>
+        )}
+      </head>
       <body data-locale={typed} suppressHydrationWarning>
         <a className="skip-link" href="#main">
           {content.a11y.skipToContent}
         </a>
+        {/* Avant le contenu : le navigateur peint au fil du parsing, l'obturateur
+            d'un lien profond doit exister avant le premier acte. */}
+        <ActCut names={actNames} />
         <SmoothScroll>
           <main id="main">{children}</main>
         </SmoothScroll>

@@ -41,6 +41,15 @@ export function restoreScroll(y: number) {
   } else window.scrollTo(0, target);
 }
 
+/** Court trajet animé à l'intérieur d'un acte. Sans Lenis, le saut est direct. */
+export function glideScroll(y: number, duration: number, onArrive?: () => void) {
+  if (instance) instance.scrollTo(y, { duration, onComplete: () => onArrive?.() });
+  else {
+    window.scrollTo(0, y);
+    onArrive?.();
+  }
+}
+
 /** Événements du shell. Évite le prop drilling et tout state partagé. */
 export const SHELL_EVENTS = {
   /** L'Opening est terminé : la navigation peut apparaître. */

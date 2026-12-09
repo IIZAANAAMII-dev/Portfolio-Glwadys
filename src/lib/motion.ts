@@ -18,6 +18,10 @@ export const EASE = {
   scrub: 'none',
   /** Les gestes rares et forts : portail, chaos→ordre. */
   editorial: 'power4.out',
+  /** Fermeture d'obturateur : accélère vers le noir, la coupe tombe net. */
+  cut: 'power2.in',
+  /** Réouverture d'obturateur : part du filet, s'ouvre, se pose — le geste de l'ouverture du film. */
+  aperture: 'power3.inOut',
 } as const;
 
 /** Durées. Aucune animation ne dépasse `cinematic`. */
@@ -28,19 +32,54 @@ export const DUR = {
   cinematic: 1.2,
 } as const;
 
+/**
+ * Coupe d'obturateur entre deux actes (navigation, lien profond, langue).
+ * Fermeture brève, tenue juste assez longue pour lire le carton, réouverture
+ * ample : l'œil accepte le noir s'il s'ouvre aussitôt sur l'image posée.
+ */
+export const CUT = {
+  close: 0.3,
+  hold: 0.24,
+  open: 0.65,
+  /** Reduced motion : un simple creux d'opacité, aller puis retour. */
+  dip: 0.06,
+  /** En deçà (en hauteurs d'écran), le trajet se fait en glissant, sans coupe. */
+  near: 1.5,
+} as const;
+
 export const STAGGER = {
   tight: 0.06,
   base: 0.09,
 } as const;
 
-/** Valeurs de scrub. `> 1.5` est interdit : l'animation se décroche du scroll. */
+/**
+ * Valeurs de scrub = lissage appliqué quand le scroll est NATIF (doigt, clavier,
+ * barre de défilement) : rien d'autre ne lisse alors la position.
+ *
+ * À la molette et au trackpad, Lenis lisse déjà le scroll : le moteur
+ * (`lib/scrub.ts`) lie ces mêmes timelines directement à la position, pour ne
+ * jamais empiler deux lissages. Les actes n'ont rien à savoir : ils déclarent
+ * un token, le moteur choisit selon l'entrée réellement utilisée.
+ *
+ * Toute valeur numérique hors token est ramenée au plafond `narrative`.
+ */
 export const SCRUB = {
   /** Séquences narratives. */
-  narrative: 0.6,
-  /** Rails horizontaux : réactivité directe. */
-  rail: 0.5,
-  /** Portail et raccord WebGL : liaison 1:1, l'exactitude prime. */
+  narrative: 0.3,
+  /** Rails horizontaux : un cran plus direct. */
+  rail: 0.24,
+  /** Portail, jauge de progression : liaison 1:1 quelle que soit l'entrée. */
   exact: true,
+} as const;
+
+/**
+ * Glisse de Lenis (secondes, expo-out) après le DERNIER événement molette.
+ * `notch` : crans espacés d'une souris, chaque cran doit fondre dans le suivant.
+ * `stream` : flux dense d'un trackpad, qui porte déjà sa propre inertie.
+ */
+export const GLIDE = {
+  notch: 0.8,
+  stream: 0.4,
 } as const;
 
 /** Contextes de `gsap.matchMedia()`. */
