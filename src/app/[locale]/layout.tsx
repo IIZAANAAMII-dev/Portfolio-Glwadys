@@ -6,6 +6,7 @@ import { getContent } from '@/content';
 import { htmlLang, isLocale, locales, type Locale } from '@/content/locales';
 import { localePath, shareImage, siteOrigin } from '@/lib/site';
 import { ActCut } from '@/shell/ActCut';
+import { BottomNav } from '@/shell/BottomNav';
 import { CustomCursor } from '@/shell/CustomCursor';
 import { Grain } from '@/shell/Grain';
 import { SmoothScroll } from '@/shell/SmoothScroll';
@@ -141,6 +142,9 @@ export default async function LocaleLayout({
         {/* Avant le contenu : le navigateur peint au fil du parsing, l'obturateur
             d'un lien profond doit exister avant le premier acte. */}
         <ActCut names={actNames} />
+        {/* La navigation précède le contenu dans l'ordre du document : au clavier,
+            elle vient juste après le lien d'évitement, pas après le contact. */}
+        <BottomNav content={content} locale={typed} />
         <SmoothScroll>
           <main id="main">{children}</main>
         </SmoothScroll>

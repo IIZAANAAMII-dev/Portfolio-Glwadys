@@ -8,7 +8,6 @@ import { ActExpertise } from '@/acts/ActExpertise';
 import { ActContact } from '@/acts/ActContact';
 import { getContent } from '@/content';
 import { isLocale } from '@/content/locales';
-import { BottomNav } from '@/shell/BottomNav';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -38,7 +37,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <div data-act-contact-content>
         <ActContact content={content} />
       </div>
-      <BottomNav content={content} locale={locale} />
     </>
   );
 }
