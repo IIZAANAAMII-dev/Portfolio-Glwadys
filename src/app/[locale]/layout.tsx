@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { getContent } from '@/content';
 import { htmlLang, isLocale, locales, type Locale } from '@/content/locales';
+import { localePath, shareImage, siteOrigin } from '@/lib/site';
 import { ActCut } from '@/shell/ActCut';
 import { CustomCursor } from '@/shell/CustomCursor';
 import { Grain } from '@/shell/Grain';
@@ -38,6 +39,10 @@ export const viewport: Viewport = {
   themeColor: '#0b0908',
 };
 
+/** Open Graph attend langue et territoire (`fr_FR`), pas une balise BCP 47. */
+const OG_LOCALE: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US', ko: 'ko_KR' };
+const ogLocale = (l: Locale) => OG_LOCALE[l];
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
@@ -55,19 +60,38 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
 
   const { meta } = getContent(locale);
-  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+  const image = {
+    url: shareImage.path,
+    width: shareImage.width,
+    height: shareImage.height,
+    alt: meta.title,
+  };
   return {
+    metadataBase: siteOrigin(),
     title: meta.title,
     description: meta.description,
     alternates: {
-      canonical: `${base}/${locale}/`,
-      languages: Object.fromEntries(locales.map((l) => [htmlLang[l], `${base}/${l}/`])),
+      canonical: localePath(locale),
+      languages: {
+        ...Object.fromEntries(locales.map((l) => [htmlLang[l], localePath(l)])),
+        'x-default': localePath('fr'),
+      },
     },
     openGraph: {
+      type: 'website',
+      url: localePath(locale),
+      siteName: 'Glwadys Dalleau',
       title: meta.title,
       description: meta.description,
-      locale: htmlLang[locale],
-      type: 'website',
+      locale: ogLocale(locale),
+      alternateLocale: locales.filter((l) => l !== locale).map(ogLocale),
+      images: [image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: meta.title,
+      description: meta.description,
+      images: [image],
     },
   };
 }

@@ -121,11 +121,11 @@ const STORY_ACT_MARKERS = [
 /** Libellés de mise en scène (le contenu factuel reste dans `content`). */
 const LABELS: Record<
   Locale,
-  { develop: string; frame: string; layers: string; screen: string; reel: string; scroll: string }
+  { develop: string; frame: string; layers: string; screen: string; reel: string; scroll: string; feed: string }
 > = {
-  fr: { develop: 'Développer', frame: 'Photogramme', layers: 'Les strates', screen: 'Écran 9:16', reel: 'Bobine 01', scroll: 'Défiler' },
-  en: { develop: 'Develop', frame: 'Frame', layers: 'The layers', screen: 'Screen 9:16', reel: 'Reel 01', scroll: 'Scroll' },
-  ko: { develop: '현상', frame: '프레임', layers: '레이어', screen: '스크린 9:16', reel: '릴 01', scroll: '스크롤' },
+  fr: { develop: 'Développer', frame: 'Photogramme', layers: 'Les strates', screen: 'Écran 9:16', reel: 'Bobine 01', scroll: 'Défiler', feed: 'Studio / contenu' },
+  en: { develop: 'Develop', frame: 'Frame', layers: 'The layers', screen: 'Screen 9:16', reel: 'Reel 01', scroll: 'Scroll', feed: 'Studio / content' },
+  ko: { develop: '현상', frame: '프레임', layers: '레이어', screen: '스크린 9:16', reel: '릴 01', scroll: '스크롤', feed: '스튜디오 / 콘텐츠' },
 };
 
 /** Les trois photogrammes du monde social et la strate qu'ils incarnent. */
@@ -1216,7 +1216,7 @@ export function ActScrollStory({ content, locale }: Props) {
                   <div className={styles.formatImage} data-format-image>
                     <div className={styles.feedHead}>
                       <span>GD</span>
-                      <strong>Studio / contenu</strong>
+                      <strong>{labels.feed}</strong>
                     </div>
                     <div className={styles.feedGrid}>
                       {FEED_CELLS.map((m) => (
