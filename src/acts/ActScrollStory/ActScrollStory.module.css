@@ -4,6 +4,20 @@
    Un seul objet persistant : l'ouverture (clip-path plein cadre).
    ============================================================ */
 
+/* Variables animées par GSAP : typées et NON héritées. En changer une ne
+   recalcule que l'élément qui la porte, jamais son sous-arbre. */
+@property --o-ap-t { syntax: '<number>'; inherits: false; initial-value: 50; }
+@property --o-ap-r { syntax: '<number>'; inherits: false; initial-value: 50; }
+@property --o-ap-b { syntax: '<number>'; inherits: false; initial-value: 50; }
+@property --o-ap-l { syntax: '<number>'; inherits: false; initial-value: 50; }
+@property --o-ap-rad { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --o-intro { syntax: '<number>'; inherits: false; initial-value: 50; }
+@property --o-wipe { syntax: '<number>'; inherits: false; initial-value: 100; }
+@property --o-lt-t { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --o-lt-r { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --o-lt-b { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --o-lt-l { syntax: '<number>'; inherits: false; initial-value: 0; }
+
 .act {
   position: relative;
   /* Le pin suivant (ActProcess) démarre sur la dernière frame physique de
@@ -14,6 +28,21 @@
   --film-ink-rgb: 11 9 8;
   --film-wine: #592027;
   --film-wine-deep: #2c0f13;
+}
+
+/* Avant le pin (SSR, hydratation) : la longueur du film est déjà réservée,
+   sinon la marge négative ferait remonter les actes suivants sous l'ouverture.
+   `data-live` est posé dès que l'espacement du pin existe. */
+@media (prefers-reduced-motion: no-preference) {
+  .act:not([data-live]) {
+    min-height: calc(100svh + var(--film-d));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+  .act:not([data-live]) {
+    min-height: calc(100svh + var(--film-m));
+  }
 }
 
 /* Repères géométriques pour BottomNav. */
@@ -37,13 +66,20 @@
   /* Empilement local, nommé. */
   --z-room: 1;
   --z-glow: 2;
-  --z-paper: 3;
   --z-trace: 4;
   --z-aperture: 5;
   --z-marks: 6;
   --z-copy: 8;
   --z-name: 9;
   --z-print: 10;
+
+  /* Géométrie partagée : l'axe du tirage, la ligne des deux noms, l'écran. */
+  --hero-y: 50%;
+  --name-size: clamp(4.4rem, 14vw, 16rem);
+  --name-a: calc(13svh + var(--name-size) * 0.4);
+  --name-b: calc(100% - 12svh - var(--name-size) * 0.4);
+  --screen-h: 74svh;
+  --screen-w: calc(var(--screen-h) * 9 / 16);
 
   position: relative;
   height: 100vh;
@@ -92,17 +128,31 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
-/* La lumière rallumée : ivoire du carnet. Identique au stage d'ActProcess. */
+/* La lumière rallumée : sol ivoire + carnet dans UN cadre rectangulaire, qui
+   s'expose dans la fenêtre du tirage puis s'ouvre depuis lui. État final :
+   identique au stage d'ActProcess. */
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-print);
+  --o-lt-t: 0;
+  --o-lt-r: 0;
+  --o-lt-b: 0;
+  --o-lt-l: 0;
+  clip-path: inset(
+    calc(var(--o-lt-t) * 1%) calc(var(--o-lt-r) * 1%) calc(var(--o-lt-b) * 1%) calc(var(--o-lt-l) * 1%)
+  );
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .paperRoom {
   position: absolute;
   inset: 0;
-  z-index: var(--z-paper);
   background: var(--ivory);
-  opacity: 0;
-  visibility: hidden;
 }
 
 /* ---------- GABARITS ---------- */
@@ -110,7 +160,7 @@
 .heroGeom {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: var(--hero-y);
   height: 66svh;
   aspect-ratio: 2 / 3;
   transform: translate(-50%, -50%);
@@ -124,8 +174,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 74svh;
-  aspect-ratio: 9 / 16;
+  width: var(--screen-w);
+  height: var(--screen-h);
   transform: translate(-50%, -50%);
 }
 
@@ -135,7 +185,9 @@
 }
 
 /* Le filet du pantographe : il passe SOUS l'ouverture, donc l'image le
-   recouvre dans le cadre et il continue au-dehors. */
+   recouvre dans le cadre et il continue au-dehors. Ses premières images sont
+   une animation CSS (fluide pendant l'hydratation) ; GSAP reprend ensuite la
+   valeur atteinte et la fait suivre le chargement réel. */
 .trace {
   position: absolute;
   top: 50%;
@@ -145,24 +197,41 @@
   background: linear-gradient(90deg, transparent, rgb(var(--champagne-rgb) / 0.7) 30%, rgb(var(--champagne-rgb) / 0.9) 50%, rgb(var(--champagne-rgb) / 0.7) 70%, transparent);
   transform: scaleX(0);
   transform-origin: 50% 50%;
+  animation: traceCreep 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
-/* Repères de cadrage aux quatre coins du tirage. */
+@keyframes traceCreep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.2); }
+}
+
+/* Repères de cadrage aux quatre coins du tirage : deux traits qui se tracent
+   depuis l'angle. */
 .mark {
   position: absolute;
   width: 1.1rem;
   height: 1.1rem;
-  border-color: var(--champagne);
-  border-style: solid;
-  border-width: 0;
   opacity: 0;
   visibility: hidden;
 }
 
-.mark[data-corner='0'] { left: -0.7rem; top: -0.7rem; border-left-width: 1px; border-top-width: 1px; }
-.mark[data-corner='1'] { right: -0.7rem; top: -0.7rem; border-right-width: 1px; border-top-width: 1px; }
-.mark[data-corner='2'] { left: -0.7rem; bottom: -0.7rem; border-left-width: 1px; border-bottom-width: 1px; }
-.mark[data-corner='3'] { right: -0.7rem; bottom: -0.7rem; border-right-width: 1px; border-bottom-width: 1px; }
+.mark i {
+  position: absolute;
+  background: var(--champagne);
+}
+
+.mark [data-mark-arm='x'] { width: 100%; height: 1px; transform: scaleX(0); }
+.mark [data-mark-arm='y'] { width: 1px; height: 100%; transform: scaleY(0); }
+
+.mark[data-corner='0'] { left: -0.7rem; top: -0.7rem; }
+.mark[data-corner='1'] { right: -0.7rem; top: -0.7rem; }
+.mark[data-corner='2'] { left: -0.7rem; bottom: -0.7rem; }
+.mark[data-corner='3'] { right: -0.7rem; bottom: -0.7rem; }
+
+.mark[data-corner='0'] i { left: 0; top: 0; transform-origin: 0 0; }
+.mark[data-corner='1'] i { right: 0; top: 0; transform-origin: 100% 0; }
+.mark[data-corner='2'] i { left: 0; bottom: 0; transform-origin: 0 100%; }
+.mark[data-corner='3'] i { right: 0; bottom: 0; transform-origin: 100% 100%; }
 
 /* ---------- L'OUVERTURE ---------- */
 
@@ -175,22 +244,22 @@
 /* L'ouverture autonome : le tirage se déplie verticalement depuis le filet.
    Variable numérique (50 → 0) : interpolation fiable, sans normalisation. */
 .apertureIntro {
-  --intro: 50;
-  clip-path: inset(calc(var(--intro) * 1%) 0);
+  --o-intro: 50;
+  clip-path: inset(calc(var(--o-intro) * 1%) 0);
 }
 
 .aperture {
   z-index: var(--z-aperture);
   /* La fenêtre est composée de variables numériques animées par GSAP.
      Valeurs SSR : le tirage fermé (rien n'est peint avant l'hydratation). */
-  --ap-t: 50;
-  --ap-r: 50;
-  --ap-b: 50;
-  --ap-l: 50;
-  --ap-rad: 0;
+  --o-ap-t: 50;
+  --o-ap-r: 50;
+  --o-ap-b: 50;
+  --o-ap-l: 50;
+  --o-ap-rad: 0;
   clip-path: inset(
-    calc(var(--ap-t) * 1%) calc(var(--ap-r) * 1%) calc(var(--ap-b) * 1%) calc(var(--ap-l) * 1%)
-    round calc(var(--ap-rad) * 1px)
+    calc(var(--o-ap-t) * 1%) calc(var(--o-ap-r) * 1%) calc(var(--o-ap-b) * 1%) calc(var(--o-ap-l) * 1%)
+    round calc(var(--o-ap-rad) * 1px)
   );
   background: var(--film-ink);
 }
@@ -205,14 +274,35 @@
 .layer[data-reel-layer='social'],
 .layer[data-reel-layer='campaign'] {
   /* Volet de photogramme : 100 = fermé par le bas, 0 = ouvert. */
-  --wipe: 100;
-  clip-path: inset(calc(var(--wipe) * 1%) 0 0 0);
+  --o-wipe: 100;
+  clip-path: inset(calc(var(--o-wipe) * 1%) 0 0 0);
+}
+
+/* Le tirage se pose (intro) et recule au pointeur autour de son propre axe. */
+.heroLayer {
+  transform-origin: 50% var(--hero-y);
+}
+
+/* La photographie de couverture à son ratio natif, en « cover » du cadre.
+   Au repos GSAP la réduit dans le tirage (elle y est nette, presque entière) ;
+   la poussée avant la ramène à cette taille. Origine = point focal. */
+.heroBox {
+  --hero-w: max(100vw, 124svh * 9 / 16);
+  --hero-h: calc(var(--hero-w) * 16 / 9);
+  position: absolute;
+  left: 50%;
+  /* Point focal (56 %) au centre, sans jamais découvrir un bord ; 8svh de
+     réserve en bas pour le contre-mouvement du premier photogramme. */
+  top: clamp(100% - var(--hero-h) + 8svh, 50% - var(--hero-h) * 0.56, 0px);
+  width: var(--hero-w);
+  height: var(--hero-h);
+  margin-left: calc(var(--hero-w) / -2);
+  transform-origin: 50% 56%;
 }
 
 .reelImage {
   position: absolute;
   inset: -8% 0;
-  will-change: transform;
 }
 
 .campaignPan {
@@ -245,22 +335,42 @@
   pointer-events: none;
 }
 
+/* Masquage de tirage : deux bandes d'encre fondues, sur la ligne des noms.
+   Elles vivent DANS l'ouverture : la fenêtre les rogne exactement, aucun
+   masque de texte ne peut les couper en rectangle. */
+.burn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.burn i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--name-size) * 1.9);
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(var(--film-ink-rgb) / 0.46) 36%,
+    rgb(var(--film-ink-rgb) / 0.46) 64%,
+    transparent
+  );
+}
+
+.burn i:first-child { top: var(--name-a); }
+.burn i:last-child { top: var(--name-b); }
+
 .scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, rgb(var(--film-ink-rgb) / 0.82) 0%, rgb(var(--film-ink-rgb) / 0.32) 34%, transparent 58%),
-    linear-gradient(180deg, rgb(var(--film-ink-rgb) / 0.45) 0%, transparent 22%);
+    linear-gradient(0deg, rgb(var(--film-ink-rgb) / 0.84) 0%, rgb(var(--film-ink-rgb) / 0.4) 36%, transparent 62%),
+    linear-gradient(180deg, rgb(var(--film-ink-rgb) / 0.5) 0%, transparent 22%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-.frameCaption {
-  position: absolute;
-  right: var(--margin);
-  top: calc(var(--margin) + 2.2rem);
-  color: rgb(var(--ivory-rgb) / 0.86);
 }
 
 /* ---------- FORMATS DANS L'ÉCRAN ---------- */
@@ -274,8 +384,8 @@
   inset: 0;
   overflow: hidden;
   background: var(--film-ink);
-  --wipe: 100;
-  clip-path: inset(calc(var(--wipe) * 1%) 0 0 0);
+  --o-wipe: 100;
+  clip-path: inset(calc(var(--o-wipe) * 1%) 0 0 0);
 }
 
 .formatImage {
@@ -285,16 +395,16 @@
 
 .feed .formatImage {
   inset: 0 0 -6%;
-  padding: 3.4rem 0.55rem 0;
+  padding: 1.55rem 0.5rem 0;
   background: #120d0b;
 }
 
 .feedHead {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.8rem;
-  font-size: 0.68rem;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: var(--paper);
 }
@@ -302,16 +412,18 @@
 .feedHead span {
   display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
   border-radius: 50%;
   border: 1px solid rgb(var(--champagne-rgb) / 0.7);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .feedHead strong {
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .feedGrid {
@@ -362,6 +474,21 @@
 
 /* ---------- TYPOGRAPHIE ---------- */
 
+/* Avant l'hydratation, rien de ce que GSAP révèle n'est peint : pas de
+   flash de texte empilé sur le noir. GSAP rend ensuite la visibilité, chaque
+   bloc étant déjà dans son état caché (lignes sous leur masque). */
+.name,
+.mark,
+.openingChrome,
+.tagline,
+.cue,
+.copy,
+.phoneCopy,
+.frameCaption {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .openingChrome {
   position: absolute;
   inset: 0;
@@ -396,51 +523,43 @@
 
 .mask > span {
   display: block;
-  will-change: transform;
 }
 
-/* Avant l'hydratation, rien de ce que GSAP révèle n'est peint : pas de
-   flash de texte empilé sur le noir. GSAP possède ensuite autoAlpha. */
-.name,
-.tagline,
-.mark,
-.openingChrome [data-meta],
-.motionStory [data-front-bit],
-.motionStory [data-behind-bit],
-.motionStory [data-phone-bit],
-.motionStory [data-immersion-bit],
-.motionStory [data-beat-note],
-.beatMask > span {
-  opacity: 0;
-  visibility: hidden;
-}
-
-/* Le nom traverse l'image : jamais posé à côté. */
+/* Le nom traverse l'image : jamais posé à côté. Sa lisibilité vient du
+   masquage du tirage (`.burn`), pas d'une ombre que le masque rognerait. */
 .name {
+  --name-track: -0.022em;
   position: absolute;
   z-index: var(--z-name);
   font-family: var(--font-display);
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(4.4rem, 14vw, 16rem);
+  font-size: var(--name-size);
   line-height: 0.8;
-  letter-spacing: -0.022em;
+  letter-spacing: var(--name-track);
   white-space: nowrap;
   color: var(--ivory);
-  /* Pas de mix-blend : une différence sur le voile vin produit du vert
-     menthe. L'ivoire franc sur un tirage assombri par le voile suffit. */
-  text-shadow: 0 0.04em 0.4em rgb(var(--film-ink-rgb) / 0.35);
   pointer-events: none;
+}
+
+.nameDepth {
+  display: block;
+}
+
+/* Une lettre du prénom pendant l'ouverture ; le mot est rendu ensuite. */
+.nameChar {
+  display: inline-block;
+  white-space: pre;
 }
 
 .nameFirst {
   left: var(--margin);
-  top: 13svh;
+  top: calc(var(--name-a) - 0.4em);
 }
 
 .nameLast {
   right: var(--margin);
-  bottom: 12svh;
+  top: calc(var(--name-b) - 0.4em);
   color: var(--champagne);
 }
 
@@ -452,6 +571,45 @@
   z-index: var(--z-copy);
   max-width: 22ch;
   color: rgb(var(--ivory-rgb) / 0.88);
+  pointer-events: none;
+}
+
+.tagline > span {
+  display: block;
+}
+
+/* Repère de scroll : un mot et un filet, sous l'axe, loin de la capsule. */
+.cue {
+  position: absolute;
+  right: var(--margin);
+  top: calc(var(--hero-y) + 1.1rem);
+  z-index: var(--z-copy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgb(var(--ivory-rgb) / 0.8);
+  pointer-events: none;
+}
+
+.cueLabel {
+  writing-mode: vertical-rl;
+}
+
+.cueLine {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 2.8rem;
+  overflow: hidden;
+  background: rgb(var(--ivory-rgb) / 0.26);
+}
+
+.cueLine i {
+  position: absolute;
+  inset: 0;
+  background: var(--champagne);
+  transform: translateY(-101%);
 }
 
 .chapter {
@@ -461,20 +619,83 @@
   text-shadow: 0 0 0.9rem rgb(var(--film-ink-rgb) / 0.85), 0 0 0.25rem rgb(var(--film-ink-rgb) / 0.7);
 }
 
-.frontCopy,
-.behindCopy,
-.immersionCopy {
-  text-shadow: 0 0.05em 1.2rem rgb(var(--film-ink-rgb) / 0.45);
+/* Bloc éditorial verrouillé. Les lignes montent sous un masque : aucune
+   ombre de texte ici (elle serait rognée), un voile d'encre fondu derrière. */
+.copy {
+  position: absolute;
+  z-index: var(--z-copy);
+  pointer-events: none;
+}
+
+/* Une pénombre aux bords fondus : le texte garde 4,5:1 même sur un tirage
+   clair, sans qu'aucun panneau ne se dessine sur l'image. */
+.shade {
+  position: absolute;
+  inset: -4.5rem -8rem -6rem -6rem;
+  z-index: -1;
+  background: rgb(var(--film-ink-rgb) / 0.6);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  pointer-events: none;
+}
+
+/* La colonne des strates : la pénombre s'éteint aussi vers la droite. */
+.behindCopy .shade {
+  -webkit-mask-image: linear-gradient(90deg, #000 74%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #000 74%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+
+/* Sur une photographie, le micro-titre est ivoire : le champagne n'atteint
+   4,5:1 que sur l'encre ou le vin. */
+.copy .chapter {
+  color: rgb(var(--ivory-rgb) / 0.94);
+}
+
+/* Masques de ligne (SplitText) : de la marge pour les jambages. */
+.copy :global(.gdLine-mask) {
+  padding: 0.16em 0.08em 0.2em;
+  margin: -0.16em -0.08em -0.2em;
+}
+
+.statement {
+  max-width: none;
+  text-wrap: wrap;
+}
+
+.sentence {
+  display: block;
+}
+
+/* Rouleau : les éléments partagent une cellule, un seul est dans le masque. */
+.roll {
+  display: inline-grid;
+  overflow: clip;
+}
+
+.roll > * {
+  grid-area: 1 / 1;
+}
+
+/* Légende de photogramme : une étiquette d'encre, lisible sur toute image. */
+.frameCaption {
+  position: absolute;
+  right: var(--margin);
+  top: var(--margin);
+  z-index: var(--z-copy);
+  padding: 0.5rem 0.7rem;
+  background: rgb(var(--film-ink-rgb) / 0.82);
+  color: var(--ivory);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* 2 — plein cadre */
 .frontCopy {
-  position: absolute;
   left: var(--margin);
   right: var(--margin);
   bottom: calc(var(--margin) + 4.5rem);
-  z-index: var(--z-copy);
-  pointer-events: none;
 }
 
 .frontTitle {
@@ -485,22 +706,19 @@
   line-height: 0.88;
   letter-spacing: -0.025em;
   color: var(--ivory);
-  text-wrap: balance;
   max-width: 11ch;
+  text-wrap: balance;
 }
 
 .frontStatement {
   margin-top: 1.4rem;
-  color: rgb(var(--ivory-rgb) / 0.9);
+  color: rgb(var(--ivory-rgb) / 0.92);
 }
 
 .behindCopy {
-  position: absolute;
   left: var(--margin);
   bottom: calc(var(--margin) + 4.5rem);
-  z-index: var(--z-copy);
   width: min(40rem, 46vw);
-  pointer-events: none;
 }
 
 .behindTitle {
@@ -511,14 +729,16 @@
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--ivory);
+  text-wrap: balance;
 }
 
 .behindStatement {
   margin-top: 1rem;
-  color: rgb(var(--ivory-rgb) / 0.9);
+  color: rgb(var(--ivory-rgb) / 0.92);
 }
 
-/* Une bande de montage : cinq strates, une tête de lecture. */
+/* Une bande de montage : cinq strates, une tête de lecture. Les strates
+   restent toujours lisibles ; celles déjà parcourues s'allument. */
 .strip {
   margin-top: 1.8rem;
 }
@@ -527,7 +747,7 @@
   position: relative;
   display: block;
   height: 1px;
-  background: rgb(var(--ivory-rgb) / 0.24);
+  background: rgb(var(--ivory-rgb) / 0.28);
 }
 
 .stripFill {
@@ -553,8 +773,13 @@
   gap: 0.25rem;
 }
 
-.stripList .micro {
-  color: var(--champagne);
+.stripNo {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--tr-micro);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ivory-rgb) / 0.86);
 }
 
 /* 3 — salle de projection */
@@ -578,91 +803,116 @@
   color: rgb(var(--ivory-rgb) / 0.72);
 }
 
-.beatWords {
+/* Colonne de gauche : compteur, mot de l'étape, jauge des quatre formats.
+   Elle s'arrête avant l'écran : le mot éclaire la salle, il ne mord pas l'image. */
+.phoneHead {
   position: absolute;
   left: var(--margin);
   top: 50%;
-  /* S'arrête avant l'écran : le mot éclaire la salle, il ne mord pas l'image. */
-  width: calc(50% - 74svh * 9 / 32 - var(--margin) - 2rem);
+  width: calc(50% - var(--screen-w) / 2 - var(--margin) - 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   transform: translateY(-50%);
+}
+
+.beatCount {
+  display: flex;
+  gap: 0.45em;
+  margin-bottom: 1.1rem;
+  color: var(--champagne);
+}
+
+.beatWords {
+  padding: 0.08em 0.06em 0.22em;
+  margin: -0.08em -0.06em -0.22em;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(3rem, 6.2vw, 7.4rem);
   line-height: 0.9;
   letter-spacing: -0.025em;
+  white-space: nowrap;
   color: var(--ivory);
 }
 
-.beatMask {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  overflow: hidden;
-  padding: 0.04em 0.06em 0.12em;
-  white-space: nowrap;
-  transform: translateY(-50%);
+.rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 27rem;
+  margin-top: 2.4rem;
+  list-style: none;
 }
 
-.beatMask > span {
+.rail li {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.railLabel {
+  display: flex;
+  gap: 0.5em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ivory);
+}
+
+.railLabel i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--champagne);
+}
+
+.railLabel b {
+  font-weight: 500;
+}
+
+.railTrack {
+  position: relative;
   display: block;
-  will-change: transform;
+  height: 1px;
+  background: rgb(var(--ivory-rgb) / 0.28);
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 .beatNotes {
   position: absolute;
-  left: calc(50% + 74svh * 9 / 32 + 3rem);
+  left: calc(50% + var(--screen-w) / 2 + 3rem);
   right: var(--margin);
   top: 50%;
+  display: grid;
+  transform: translateY(-50%);
 }
 
 .beatNotes p {
-  position: absolute;
-  left: 0;
-  top: 0;
+  grid-area: 1 / 1;
+  align-self: center;
   max-width: 22ch;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 1.8vw, 1.85rem);
   line-height: 1.15;
   color: var(--ivory);
-  transform: translateY(-50%);
-}
-
-.rail {
-  position: absolute;
-  right: var(--margin);
-  bottom: calc(var(--margin) + 4.5rem);
-  display: grid;
-  gap: 0.4rem;
-  list-style: none;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ivory);
-}
-
-.rail li {
-  display: flex;
-  gap: 0.8rem;
-}
-
-.rail span {
-  color: var(--champagne);
-  font-variant-numeric: tabular-nums;
 }
 
 /* 4 — immersion */
 .immersionCopy {
-  position: absolute;
   left: var(--margin);
   right: var(--margin);
   bottom: calc(var(--margin) + 4.5rem);
-  z-index: var(--z-copy);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
   align-items: end;
   column-gap: 3rem;
-  pointer-events: none;
 }
 
 .immersionCopy .chapter {
@@ -677,59 +927,82 @@
   line-height: 0.86;
   letter-spacing: -0.025em;
   color: var(--ivory);
+  text-wrap: balance;
 }
 
 .immersionStatement {
-  color: rgb(var(--ivory-rgb) / 0.92);
+  color: rgb(var(--ivory-rgb) / 0.94);
 }
 
-/* 5 — tirage */
-.notebookHandoff {
-  z-index: var(--z-print);
-  opacity: 0;
-  visibility: hidden;
+/* Jauge : sous 1280 px la colonne est trop étroite pour quatre libellés. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .railLabel b {
+    display: none;
+  }
 }
 
 /* ============================================================
-   MOBILE — composition propre (390 / 320), pas un desktop réduit.
+   MOBILE — composition propre (390 / 360 / 320), pas un desktop réduit.
    Tout le texte reste au-dessus de la capsule de nav + sélecteur de langue.
    ============================================================ */
 
 @media (max-width: 1023px) {
+  .stage {
+    --hero-y: 44%;
+    --name-size: clamp(3.6rem, 19vw, 6.4rem);
+    /* Les noms chevauchent les bords haut et bas du tirage (62vw × 93vw). */
+    --name-a: calc(var(--hero-y) - 46.5vw - var(--name-size) * 0.02);
+    --name-b: calc(var(--hero-y) + 46.5vw - var(--name-size) * 0.02);
+
+    /* Projecteur : une pile centrée dans l'espace libre au-dessus de la nav —
+       compteur + mot + jauge / écran / note. Tout est calculé en CSS. */
+    --word: clamp(2.4rem, 12.5vw, 4rem);
+    --screen-w: min(66vw, (100svh - 17.5rem) * 9 / 16);
+    --screen-h: calc(var(--screen-w) * 16 / 9);
+    --head-h: calc(var(--word) * 0.96 + 2.5rem);
+    --foot-h: 3.6rem;
+    --stack-top: max(
+      var(--margin) + 1.9rem,
+      (100svh - var(--nav-clearance) - var(--head-h) - var(--screen-h) - var(--foot-h)) / 2
+    );
+  }
+
+  /* Rien de lisible sous 12 px sur mobile. */
+  .stage .chapter,
+  .stage .edition,
+  .stage .axis,
+  .stage .frameCaption,
+  .stage .beatCount,
+  .stage .cueLabel,
+  .stage .stripNo {
+    font-size: 0.75rem;
+  }
+
   .actMarker {
     top: var(--marker-mobile-top);
     height: var(--marker-mobile-height);
   }
 
   .heroGeom {
-    top: 44%;
     height: auto;
     width: 62vw;
   }
 
   .screenGeom {
-    top: calc(50% - 3rem);
-    height: auto;
-    width: min(64vw, (100svh - 16rem) * 9 / 16);
+    top: calc(var(--stack-top) + var(--head-h));
+    transform: translateX(-50%);
   }
 
   .counter {
     display: none;
   }
 
-  .name {
-    font-size: clamp(3.6rem, 19vw, 6.4rem);
-  }
-
   .nameFirst {
     left: 1.1rem;
-    top: calc(44% - 46.5vw - 0.42em);
   }
 
   .nameLast {
     right: 1.1rem;
-    bottom: auto;
-    top: calc(44% + 46.5vw - 0.42em);
   }
 
   .tagline {
@@ -738,10 +1011,23 @@
     font-size: 1.05rem;
   }
 
+  /* Au-dessus de l'axe : le bas du cadre appartient au nom et à la nav. */
+  .cue {
+    right: 1.1rem;
+    top: auto;
+    bottom: calc(100% - var(--hero-y) + 1.1rem);
+  }
+
   .frameCaption {
-    top: calc(var(--margin) + 1.6rem);
     right: auto;
     left: var(--margin);
+  }
+
+  /* Pleine largeur, prolongée sous la capsule : seul le haut est fondu. */
+  .copy .shade {
+    inset: -3.5rem -1.25rem -10rem;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 4rem);
+    mask-image: linear-gradient(180deg, transparent, #000 4rem);
   }
 
   .frontCopy,
@@ -761,7 +1047,6 @@
   .behindStatement,
   .immersionStatement {
     font-size: 1rem;
-    max-width: 30ch;
   }
 
   .behindTitle {
@@ -772,13 +1057,18 @@
     margin-top: 1.2rem;
   }
 
+  /* Cinq colonnes ne tiennent pas à 12 px : les strates se posent en ligne. */
   .stripList {
-    font-size: 0.66rem;
-    gap: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.8125rem;
   }
 
   .stripList li {
-    overflow-wrap: anywhere;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
   }
 
   .phoneChapter {
@@ -790,34 +1080,45 @@
     display: none;
   }
 
-  /* Le mot de l'étape se pose juste au-dessus de l'écran. */
+  /* La colonne s'aligne sur le bord gauche de l'écran, juste au-dessus de lui. */
+  .phoneHead {
+    left: calc(50% - var(--screen-w) / 2);
+    top: var(--stack-top);
+    width: var(--screen-w);
+    height: var(--head-h);
+    transform: none;
+  }
+
+  .beatCount {
+    margin-bottom: 0.35rem;
+  }
+
   .beatWords {
-    left: var(--margin);
-    right: var(--margin);
-    top: calc(50% - 3rem - min(64vw, (100svh - 16rem) * 9 / 16) * 8 / 9 - 1.12em);
-    width: auto;
-    transform: none;
-    font-size: clamp(2.4rem, 12.5vw, 4rem);
-  }
-
-  .beatMask {
-    transform: none;
-  }
-
-  .beatNotes {
-    left: var(--margin);
-    right: var(--margin);
-    top: calc(50% - 3rem + min(64vw, (100svh - 16rem) * 9 / 16) * 8 / 9 + 1.1rem);
-  }
-
-  .beatNotes p {
-    transform: none;
-    max-width: 26ch;
-    font-size: 1.12rem;
+    font-size: var(--word);
   }
 
   .rail {
+    max-width: none;
+    margin-top: 0.55rem;
+    gap: 0.3rem;
+  }
+
+  .railLabel {
     display: none;
+  }
+
+  /* La note reste à gauche du sélecteur de langue qui flotte sur la capsule. */
+  .beatNotes {
+    left: calc(50% - var(--screen-w) / 2);
+    right: calc(var(--margin) + 3.5rem);
+    top: calc(var(--stack-top) + var(--head-h) + var(--screen-h) + 0.85rem);
+    transform: none;
+  }
+
+  .beatNotes p {
+    align-self: start;
+    max-width: 26ch;
+    font-size: 1.05rem;
   }
 
   .immersionCopy {
@@ -830,31 +1131,22 @@
   }
 }
 
-@media (max-width: 359px) {
-  .stripList {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 0.6rem;
-  }
-}
-
 /* Téléphones courts (SE, 320×568) : le tirage se resserre pour que le nom,
    le tirage et la phrase restent trois plans distincts au-dessus de la nav. */
 @media (max-width: 1023px) and (max-height: 700px) {
+  .stage {
+    --hero-y: 41%;
+    --name-size: clamp(3rem, 16vw, 5rem);
+    --name-a: calc(var(--hero-y) - 37.5vw - var(--name-size) * 0.1);
+    --name-b: calc(var(--hero-y) + 37.5vw - var(--name-size) * 0.02);
+    --stack-top: max(
+      var(--margin),
+      (100svh - var(--nav-clearance) - var(--head-h) - var(--screen-h) - var(--foot-h)) / 2
+    );
+  }
+
   .heroGeom {
-    top: 41%;
     width: 50vw;
-  }
-
-  .name {
-    font-size: clamp(3rem, 16vw, 5rem);
-  }
-
-  .nameFirst {
-    top: calc(41% - 37.5vw - 0.5em);
-  }
-
-  .nameLast {
-    top: calc(41% + 37.5vw - 0.42em);
   }
 
   .tagline {
@@ -864,6 +1156,10 @@
 
   .phoneChapter {
     display: none;
+  }
+
+  .behindTitle {
+    font-size: clamp(2rem, 10vw, 3rem);
   }
 }
 
@@ -917,6 +1213,8 @@
     font-size: clamp(3.6rem, 13vw, 12rem);
     line-height: 0.82;
     letter-spacing: -0.022em;
+    /* Les deux lignes sont là d'emblée : un seul fondu, aucun déplacement. */
+    animation: reducedNameIn 0.2s ease-out both;
   }
 
   .reducedName span:last-child { justify-self: end; }
@@ -980,6 +1278,33 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(0deg, rgb(var(--film-ink-rgb) / 0.82), transparent 60%);
+  }
+}
+
+@keyframes reducedNameIn {
+  from { opacity: 0; }
+}
+
+/* Couverture posée (desktop) : le nom à gauche, le tirage à droite, le tout
+   dans un seul écran ; le texte s'aligne sur le pied du tirage. */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .reducedCover {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto;
+    column-gap: clamp(2rem, 5vw, 6rem);
+  }
+
+  .reducedCover > :global(.micro) {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+
+  .reducedCover .reducedName { grid-area: 2 / 1; }
+  .reducedCover > :global(.lead) { grid-area: 3 / 1; }
+
+  .reducedCover .reducedHero {
+    grid-area: 1 / 2 / 4 / 3;
+    width: min(24vw, 21rem, (100svh - 12rem) * 9 / 16);
   }
 }
 
