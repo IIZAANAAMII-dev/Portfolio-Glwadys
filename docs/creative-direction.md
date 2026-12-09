@@ -1,268 +1,174 @@
-# Creative Direction — archive pré-presse
+# Direction créative
 
-> **Archivé le 20 août 2026.** La source de vérité active est
-> [`creative-notebook-direction.md`](creative-notebook-direction.md). Les règles
-> ci-dessous documentent l’ancienne piste pré-presse et ne doivent plus guider
-> de nouvelles décisions visuelles.
-> Phase 4 du brief. Ce document est opposable : tout ce qui est construit doit
-> pouvoir se justifier ici, et tout ce qui ne s'y justifie pas doit être supprimé.
+Ce que le site doit faire ressentir, et les règles visuelles qui le tiennent. Les valeurs viennent de
+`src/styles/tokens.css` et `src/content/index.ts` ; le mouvement est décrit dans
+[`motion-system.md`](motion-system.md).
 
----
+## 1. Thèse
 
-## 1. Le sujet
+Glwadys Dalleau : social media, création de contenu, communication de marque, entre Paris et Seoul.
+Une phrase tient tout le site, et l'expérience doit la démontrer plutôt que l'afficher :
 
-**Glwadys Dalleau** — social media, création de contenu, communication de marque,
-stratégie de contenu, community management. Univers : luxe, mode, cosmétique,
-joaillerie, art de vivre. Base **Marseille**, horizon **Séoul**.
+> Je transforme les marques en histoires dont on se souvient.
 
-La phrase qui tient tout le site :
+D'où l'ordre du récit : on voit d'abord le contenu fini, puis ce qui le tient, puis le système qui le
+produit, puis les preuves, le chemin parcouru, le savoir-faire et la conviction. Ce que le visiteur
+doit comprendre sans qu'on l'écrive : elle ne « fait pas des posts », elle construit des récits de
+marque.
 
-> **Je transforme les marques en histoires dont on se souvient.**
+## 2. Concept : un magazine monté comme un film
 
-Elle n'est pas un slogan décoratif : c'est la thèse que l'expérience doit
-démontrer. D'où le mouvement narratif du site : on montre d'abord le **résultat**
-(du contenu fini, séduisant), puis on force la révélation de ce qu'il y a
-**derrière** (une stratégie), puis on remonte jusqu'au **système** qui la produit.
+Le site est une édition (« Portfolio 2026 », actes numérotés, folios, « N° 404 » jusque sur la page
+introuvable) projetée comme un film : chambre noire, photogrammes, écran, tirage, obturateur entre
+les actes. Couverture, planche contact, carnet relié, index, quatrième de couverture : jamais une
+interface de logiciel.
 
-Ce que le site doit faire comprendre sans jamais l'écrire :
-elle ne « fait pas des posts », elle construit des récits de marque.
+- Registre : luxe éditorial, magazine de mode, numérique contemporain, atelier.
+- Trois mots de garde : **tenu**, **tranchant**, **silencieux**.
+- Féminin par la finesse, le contraste typographique et la retenue ; jamais par le rose, l'arrondi
+  ou le décor.
+- La dimension coréenne passe par l'ouverture : l'axe « Paris ↔ Seoul », l'horloge double du
+  Contact, la version coréenne, une sensibilité de blanc, de silence et d'asymétrie. Aucun drapeau,
+  aucun hangeul décoratif.
+- Le visiteur ne lit jamais un terme technique (« pinned », « scroll to explore », « immersive
+  experience », « ScrollTrigger ») : les effets se ressentent.
 
----
-
-## 2. Le problème de départ, et pourquoi il devient une force
-
-**Aucun asset photographique n'est disponible aujourd'hui.** Les visuels réels
-seront fournis plus tard.
-
-Un site éditorial dont les images manquent peut échouer de deux façons : afficher
-des placeholders gris (cheap, disqualifiant), ou remplir avec de la banque
-d'images générique (mensonger, et visible immédiatement par un œil entraîné).
-
-La sortie retenue est une troisième voie, et elle est cohérente avec le sujet :
-
-> **Le site adopte le langage du pré-presse.**
-> Ce n'est pas un site auquel il manque des images.
-> C'est une **maquette de magazine avant le bon à tirer** — un objet éditorial
-> où les emplacements sont *réservés*, cotés, cadrés, annotés.
-
-C'est un registre réel, professionnel et désirable : les chemins de fer, les
-gabarits, les repères de coupe font partie de la culture visuelle de la mode et
-de l'édition. Cela rend l'absence d'image **volontaire** au lieu de subie, et cela
-raconte au passage le métier de Glwadys : la direction avant l'exécution.
-
-**Conséquence directe :** la charge expressive repose sur la **typographie, la
-composition, l'espace, le rythme et la matière**. Ce sont précisément les quatre
-sources de luxe listées par le brief. La contrainte pousse dans la bonne direction.
-
-Et quand les vrais médias arriveront, ils prendront la place des réservations
-**sans modification de code** (voir `asset-manifest.md`).
-
----
-
-## 3. Registre
-
-```text
-EDITORIAL LUXURY  ×  FASHION MAGAZINE  ×  CONTEMPORARY DIGITAL  ×  STUDIO
-```
-
-Le site doit ressembler à une couverture, un lookbook, un chemin de fer, une
-table de montage. Jamais à une interface SaaS.
-
-**Trois mots de garde :** *tenu*, *tranchant*, *silencieux*.
-
-Registre féminin par la finesse, le contraste typographique et la retenue —
-jamais par le rose, l'arrondi ou le décoratif.
-
-Dimension coréenne : elle existe **par l'ouverture**, pas par le folklore.
-Elle se manifeste uniquement par le motif `MARSEILLE ↔ SEOUL`, la présence
-d'une version coréenne du site, et une sensibilité éditoriale (blanc, silence,
-asymétrie). **Aucun** drapeau, aucun hangul décoratif, aucune esthétique K-pop.
-
----
-
-## 4. Couleur
-
-Palette courte. Le luxe vient du contraste d'échelle et du vide, pas du nombre
-de couleurs.
+## 3. Palette
 
 | Token | Valeur | Rôle |
 | --- | --- | --- |
-| `--paper` | `#F2EDE4` | Ivoire chaud. Fond des actes clairs. |
-| `--paper-deep` | `#E5DCCE` | Second ivoire. Réservations, aplats, respirations. |
-| `--ink` | `#0E0D0C` | Noir encre légèrement chaud. Fond des actes sombres, texte sur ivoire. |
-| `--graphite` | `#2A2724` | Gris chaud. Aplats secondaires, réservations sur fond sombre. |
-| `--bordeaux` | `#3B121B` | Bordeaux profond. Fond des moments de tension. |
-| `--oxblood` | `#5C1A24` | Rouge brun. **Seule couleur accentuée.** Filets, mots isolés, état actif. |
-| `--blush` | `#D9C4B8` | Ton chair poudré. Très discret, réservations claires uniquement. |
-| `--champagne` | `#C3A87C` | Métallique. **Filets capillaires uniquement**, jamais en aplat, jamais en texte plein. |
+| `--ivory` | `#faf8f6` | pages claires, feuilles |
+| `--paper` | `#efeae6` | contre-pages, seconde feuille (`--paper-deep`) |
+| `--warm-taupe` | `#b7a5a1` | tirages chauds, accents mats (`--blush`) |
+| `--ink` | `#24242a` | texte sur clair, actes sombres |
+| `--charcoal` | `#2e2b2e` | médias sombres (`--graphite`) |
+| `--champagne` | `#d0ad72` | filets, fil, index, texte d'accent sur sombre |
+| `--antique-gold` | `#986738` | détail patrimonial, jamais en corps de texte |
+| `--rich-wine` | `#9b495c` | accent identitaire, texte d'accent sur clair (`--bordeaux`, `--oxblood`) |
+| `--espresso` | `#3d2c31` | matière, ombre chaude |
+| `--wood-brown` | `#2c2327` | la table : fond de page, dos du Contact |
 
-Règles opposables :
+- Ni noir ni blanc purs. Le film d'ouverture a ses propres teintes locales : encre `#0b0908`, vin
+  `#592027` et `#2c0f13`.
+- `--accent-text` vaut champagne sur sombre et vin sur clair ; jamais champagne ni taupe en texte
+  sur clair (contraste d'environ 2:1).
+- Trois niveaux de texte sur chaque surface : corps à 0,9, discret à 0,72, effacé à 0,5 (décor
+  seulement, jamais d'information).
+- Une surface par acte (`.surface-paper`, `-paper-deep`, `-ink`, `-bordeaux`, `-wood`). Les
+  chapitres se signalent par un changement de lumière posé sur un raccord, jamais par une étiquette.
 
-- **Aucun noir pur `#000`, aucun blanc pur `#FFF`.** Tout est légèrement chaud.
-- `--champagne` n'apparaît **jamais** en surface. Filets à 1 px, ou texte
-  à ≤ 12 px en petites capitales, et **au maximum deux fois dans tout le site**.
-  C'est ce qui sépare le luxe du doré cheap.
-- Un acte a **un** fond. Pas de dégradé de fond. Les gradients sont réservés à la
-  matière (grain, reflet du téléphone, vignettage de réservation).
-- `--oxblood` est un accent, pas une couleur d'ambiance : jamais plus d'un
-  élément accentué visible à la fois.
+Partition : ouverture à l'encre, la salle vire au vin, puis la lumière revient depuis le tirage du
+carnet ; le carnet, premier acte clair, en ivoire, se ferme sur le cadre sombre « Sélection » ;
+Yuna sur ivoire, MGC sur papier, le Comptoir sur bordeaux, le pont sur bordeaux traversé d'un fil
+champagne ; le Parcours sur le bois, sous une lueur champagne, jusqu'au feuillet ivoire ;
+l'Expertise en feuille ivoire sur la table ; le Contact en feuilles de papier posées sur le bois.
 
-**Partition chromatique** (elle signale les chapitres sans étiquette) :
+## 4. Typographie
 
-```text
-00 Opening      ink
-01 Hero         ink
-02 Social       ink ────────────► paper      (bascule au Front→Behind)
-03 Phone        paper
-04 Immersion    ink
-05 Process      paper → paper-deep
-   Strategy     paper
-06 Yuna         ink
-   MGC          paper-deep
-   Comptoir     bordeaux
-07 Journey      ink
-08 Expertise    paper
-09 Contact      ink
-```
-
-Trois bascules majeures clair↔sombre, chacune posée sur un handoff — donc jamais
-perçue comme un changement de section, mais comme un changement de lumière.
-
----
-
-## 5. Typographie
-
-Deux familles, plus une pour le coréen. Trois au total, conformément à la règle
-« rarement plus de trois ».
-
-| Famille | Rôle |
+| Voix | Rôle |
 | --- | --- |
-| **Bodoni Moda** (variable, axe `opsz`) | Display. Didone à très fort contraste : registre haute couture. |
-| **Inter Tight** (variable) | Sans suisse. Méta, labels, corps, chiffres. |
-| **Noto Sans KR** | Version coréenne uniquement. |
+| **Bodoni Moda** (romain et vraie italique, axe `opsz`) | display : nom, titres, mots de bascule |
+| **Inter Tight** (400–700) | navigation, dates, labels, légendes, corps, chiffres |
+| **Kalam** | notes manuscrites courtes ; jamais un paragraphe ni un grand titre |
+| **Noto Sans KR** | police de lecture de `/ko` seulement, pas une quatrième voix |
 
-**Pourquoi ce couple.** Le contraste gras/maigre extrême du Didone n'existe qu'au
-grand corps : c'est une typo qui *exige* l'échelle, donc elle force une
-composition éditoriale plutôt qu'une grille d'interface. Inter Tight, resserrée
-et neutre, ne lui dispute rien. Serif expressive + sans neutre = « display et
-lecture », lu comme délibéré.
-
-**Contrainte assumée à surveiller :** un Didone à faible corps devient illisible,
-et ses déliés maigres disparaissent sur écran basse densité. D'où les règles :
-
-- Bodoni Moda **uniquement** ≥ 28 px, et jamais en dessous du poids 400 en petit.
-- Aucun texte courant en Bodoni. Le corps de lecture est en Inter Tight.
-- Poids < 300 : display ≥ 28 px seulement.
-- Sous 18 px : poids ≥ 400.
-
-**Échelle et tracking** (les valeurs viennent des relevés de sites de mode) :
-
-| Token | Taille | Tracking | Line-height |
+| Token | Taille | Interlignage | Approche |
 | --- | --- | --- | --- |
-| `--t-monument` | `clamp(4.5rem, 17vw, 20rem)` | `-0.045em` | `0.82` |
-| `--t-display` | `clamp(2.75rem, 8vw, 8.5rem)` | `-0.03em` | `0.92` |
-| `--t-title` | `clamp(1.75rem, 3.6vw, 3.25rem)` | `-0.02em` | `1.05` |
-| `--t-lead` | `clamp(1.125rem, 1.7vw, 1.5rem)` | `-0.01em` | `1.35` |
-| `--t-body` | `1rem` | `0` | `1.55` |
-| `--t-meta` | `0.75rem` | `+0.14em` | `1.2` |
-| `--t-micro` | `0.6875rem` | `+0.18em` | `1.1` |
+| `--t-display` | `clamp(2.75rem, 8vw, 8.5rem)` | 0.92 | -0.02em |
+| `--t-title` | `clamp(1.75rem, 3.6vw, 3.25rem)` | 1.05 | -0.014em |
+| `--t-lead` | `clamp(1.125rem, 1.7vw, 1.5rem)` | 1.42 | -0.01em |
+| `--t-body` | `1rem` | 1.55 | — |
+| `--t-meta` | `0.75rem` | 1.2 | +0.14em |
+| `--t-micro` | `0.6875rem` (0.75rem sur mobile) | 1.2 | +0.18em (+0.115em sur mobile) |
 
-Le rapport `--t-monument` / `--t-micro` atteint ~28:1. **C'est ce contraste
-d'échelle qui produit le luxe**, pas l'ornement.
+- C'est le contraste d'échelle, du grand titre au micro, qui produit le luxe, pas l'ornement.
+- Le Didone ne sert qu'en grand : aucun texte courant en Bodoni. Le corps optique suit la taille
+  (`font-optical-sizing: auto`) : plus le titre est grand, plus ses déliés s'affinent.
+- Approche négative au grand corps, positive sur les petites capitales. Le texte est saisi en casse
+  naturelle ; les capitales sont un effet CSS (`.meta`, `.micro`).
+- `text-wrap: balance` sur les titres, `pretty` sur le chapeau (34 caractères de mesure) ; chiffres
+  tabulaires pour tout ce qui change (années, index, compteurs).
+- Rien de lisible sous 11 px sur desktop, 12 px sur mobile. Les flèches se composent en Inter Tight.
+- fr, en et ko sont trois compositions : coupes de titres vérifiées dans chaque langue, mots coréens
+  jamais coupés.
 
-Autres règles :
+## 5. Grille et matière
 
-- `text-wrap: balance` sur les titres, `pretty` sur les descriptions, aucun des
-  deux sur le texte long.
-- Mesure plafonnée à 60–75 caractères (`max-width: 34ch` sur le lead).
-- `font-variant-numeric: tabular-nums` sur toute valeur qui change (années,
-  index, compteurs) — sinon la mise en page tremble.
-- Petites capitales = tracking **positif** obligatoire. Grand corps = tracking
-  **négatif**.
-- Le texte est stocké en casse naturelle ; les capitales sont un effet CSS
-  (`text-transform`), jamais une décision d'écriture.
-- `font-optical-sizing: auto` (Bodoni Moda a un axe `opsz` : on s'en sert).
+- Grille de 12 colonnes, gouttière `1.5rem`, marges `clamp(1.25rem, 4vw, 5rem)`. Elle est habitée
+  puis brisée délibérément : compositions asymétriques, rien n'est centré par défaut, le vide est un
+  choix. Un très grand titre peut sortir du cadre, jamais un texte porteur d'information.
+- Filets capillaires plutôt qu'ombres de carte. Ombres de papier larges, chaudes, mates et peu
+  opaques.
+- Aucun `border-radius` sur une image ou une page.
+- Les photographies sont traitées comme des tirages : noir et blanc ou chaleur tenue, contraste
+  doux. Le ton `graphite` d'un média passe l'image en noir et blanc.
+- Aucun voile ni grain posé par-dessus l'écran : la matière vient des tirages eux-mêmes, du papier
+  et de ses ombres.
+- Un ou deux gestes de papier par écran au plus (pli, tampon, note manuscrite) ; ils expliquent un
+  état de travail, ce ne sont jamais des autocollants.
 
-**La typographie est un matériau graphique**, pas seulement un porteur de sens :
-elle est recadrée, masquée, sortie du cadre, utilisée comme surface. Mais elle
-n'est **pas animée systématiquement** : voir `motion-system.md`.
+## 6. Le récit, acte par acte
 
----
+1. **Accueil.** Chambre noire : le filet se trace, le tirage se développe sous une lumière vin. Le
+   prénom s'écrit lettre à lettre, le tirage se déplie, puis le nom vient d'un seul geste, plus lent.
+   « Portfolio 2026 », « Paris ↔ Seoul » et la phrase-thèse se posent ensuite.
+2. **Le contenu.** L'image pousse jusqu'au plein cadre, trois photogrammes avancent. « Ce que l'on
+   voit » (« Donner une forme à l'attention. ») bascule vers « Ce qui le tient » : Moodboard,
+   Planning, Copy, Calendrier, Direction. « Le cadre guide. Le message reste. »
+3. **Le contenu en situation.** La salle vire au vin, l'ouverture se referme sur un écran 9:16, sans
+   téléphone dessiné. Quatre formats : Feed, Focus, Story, Campagne, chacun avec sa note.
+4. **Dans le contenu.** L'écran se rouvre : la campagne devient la salle. « On ne regarde plus le
+   contenu. On est dedans. » L'ouverture se referme sur le tirage du carnet et la lumière revient
+   depuis lui.
+5. **Le carnet.** Le seul acte clair : un livre relié dont la planche contact est la première page.
+   « La matière, avant le choix. » Intention (« Retenir une image. Écarter le bruit. »), Système
+   (Palette, Typographie, Ton, Message, Cadrage), puis La méthode : Audience, Positioning, Tone,
+   Content, Planning, Campaign, chaque étape avec son tirage de preuve. Le dernier, la campagne Yuna,
+   s'ouvre en iris sur « Sélection ».
+6. **Sélection.** Trois projets, trois personnalités. Yuna Bijoux (Brest, 2022–2023) : joaillerie,
+   silence, le geste et le détail. Marseille Girls Club (2024–2025) : communauté, un collage qui se
+   redresse. Le Comptoir de Mathilde (Marseille) : épicerie fine, une matière en macro lente.
+   Chaque dossier suit la même grille : décision de présentation, enjeu, direction, résultat,
+   preuves. Les trois folios s'envolent vers le Parcours.
+7. **Parcours.** « Des premiers contenus à la direction de marque. Six chapitres, un même fil. »
+   Créer (2021), Raconter (2022), Structurer (2023), Expérimenter (2024), Rassembler (2025), Diriger
+   (2026). Le chapitre actif fait sa mise au point, comme un objectif.
+8. **Expertise.** Un index de sept planches, de Social Media à International ; les termes restent
+   en anglais, leur contexte suit la langue. Note manuscrite : « Une audience, une place, une voix,
+   un rythme. » La feuille se resserre et devient le manifeste.
+9. **Manifeste et Contact.** « Construire une marque, c'est décider de ce que l'on retiendra. » Les
+   mots s'éteignent, sauf « l'on retiendra. » ; en marge, « Le reste est du bruit. » La quatrième de
+   couverture monte : « Créons quelque chose dont on se souvient. », l'étiquette « Écrire à
+   Glwadys », un colophon (disponibilité, services, heure de Paris et de Seoul, FR · EN · KO,
+   LinkedIn) et « Revenir au début ».
 
-## 6. Grille et composition
+## 7. Grammaire de survol
 
-Grille de **12 colonnes**, gouttière `1.5rem`, marges `clamp(1.25rem, 4vw, 5rem)`.
+Une seule grammaire, deux vitesses (D2) : un accusé en 180 ms (couleur, opacité, voisins atténués),
+puis un geste en 850 ms (zoom d'image contenu dans son cadre, remplissage, étiquette qui roule) ;
+l'appui répond en 140 ms. L'appel principal roule son étiquette ou se remplit en inversant le texte,
+jamais une teinte pâle ; un lien tire son soulignement depuis la gauche ; une image grossit de 6 %
+dans son cadre, sans reflet. Le curseur reste natif, sauf au-dessus d'un élément qui a quelque chose
+à dire : un viseur à repères d'angle qui porte un verbe (Glisser, Lire, Ouvrir). Chaque survol
+a son état de focus visible.
 
-Elle est là pour être **habitée, puis brisée délibérément** : la grille sert de
-référence pour que la rupture se lise comme une décision. Chaque composition est
-asymétrique ; rien n'est centré par défaut.
+## 8. Le motif de l'ouverture
 
-- **Le vide est un élément de composition.** Une colonne vide est un choix.
-- **Débord assumé** : les très grands titres peuvent sortir du cadre. Un mot coupé
-  par le bord est un geste éditorial, pas un bug — mais jamais sur du texte
-  porteur d'information.
-- **Filets capillaires** (1 px, `--ink` à 12 % ou `--champagne` à 25 %) pour
-  structurer. Jamais d'ombre de carte.
-- **Labels verticaux** (`writing-mode: vertical-rl`) ponctuels, en `--t-micro`,
-  posés dans les marges.
-- **Aucun `border-radius`** en dehors du téléphone. Zéro exception.
-- Espacement : `~64px` (`--space-block`) entre blocs majeurs, `10–20px` entre
-  éléments liés.
+Une seule forme de raccord (D3) : l'ouverture rectangulaire, un `clip-path: inset()` qui s'ouvre
+depuis un filet. Elle cadre le film d'ouverture, coupe entre les actes (l'obturateur se referme sur
+la ligne médiane, carton de l'acte imprimé sur les lames), révèle les images hors du film
+(`inset(0 0 100% 0)` → `inset(0)`) et ouvre même la page introuvable. L'iris circulaire qui fait
+passer le tirage Yuna sur « Sélection » est la seule exception. Aucune autre forme de volet.
 
----
+## 9. Ce que le site ne fait pas
 
-## 7. Matière
+Cartes de logiciel, grilles de cartes identiques, verre dépoli, dégradés violets ou bleus, blobs,
+particules, néons, gros arrondis, ombres de carte, barres de compétences, nuages de logos,
+carrousels, témoignages, apparitions en fondu montant partout, ressorts et rebonds, grain animé,
+doré en aplat, noir ou blanc purs, texte centré par défaut, faux texte.
 
-**Grain.** Un grain unique, global, en overlay : opacité **0.058**, statique,
-`pointer-events: none`, généré une seule fois avec deux échelles de turbulence
-(grain argentique fin + fibre papier large) en data-URI, donc aucune requête
-réseau et aucun asset binaire. Il ne réduit jamais la
-lisibilité et il n'est **jamais animé** — grain animé = anti-pattern documenté.
-Son rôle : donner une matière de papier et unifier ivoire et encre.
+## 10. Trois tests
 
-**Réservation média.** Le composant central de la DA en l'absence de photos.
-Une réservation n'est pas un placeholder : c'est une **fenêtre cotée**.
-
-Elle est composée de :
-
-- un aplat tonal issu de la palette (jamais un gris neutre) ;
-- des **repères de coupe** aux quatre angles : filets 1 px, longueur ~14 px ;
-- une légende en `--t-micro` : rôle + ratio, ex. `CAMPAIGN · 4:5` ;
-- un **index** en chiffres tabulaires, ex. `03 / 06` ;
-- un très léger vignettage pour donner de la profondeur au lieu d'un aplat mort ;
-- le grain global par-dessus.
-
-Elle respecte **exactement** le ratio du média final (`aspect-ratio`), pour que
-l'arrivée des vraies images ne provoque **aucun** décalage de mise en page.
-
-> Le même composant affiche l'image dès qu'un `src` existe, et la réservation
-> disparaît. C'est la même API, le même ratio, la même place dans la composition.
-
-**Reflet.** Uniquement sur l'écran du téléphone : un gradient linéaire très faible,
-statique. Aucun `backdrop-filter` massif, aucune ombre animée.
-
----
-
-## 8. Ce que ce site ne fera pas
-
-Interdits explicites, à valeur de test d'acceptation :
-
-cards SaaS · grilles de cartes identiques · glassmorphism · gradients
-violets/bleus · blobs · particules · néons · UI dashboard · gros `border-radius` ·
-ombres de cartes · barres de compétences · nuages de logos · carrousels ·
-témoignages · `fade-up` systématique · grain animé · doré en aplat ·
-noir pur / blanc pur · texte centré par défaut · lorem ipsum ·
-étiquettes techniques visibles (« pinned », « 3D gallery », « scroll to explore »…).
-
----
-
-## 9. Critère de réussite
-
-Trois tests, à appliquer à chaque acte :
-
-1. **Test de la capture.** Un screenshot statique de cet acte tiendrait-il comme
-   page de magazine ? Si l'acte n'existe que par son animation, il est faible.
-2. **Test de la soustraction.** Si je retire un effet, le site est-il meilleur ?
-   Si oui, il faut le retirer.
-3. **Test de la narration.** Cette animation raconte-t-elle quelque chose sur
-   Glwadys ? Sinon elle est décorative, donc suspecte.
+1. **La capture.** Une image fixe de l'acte tiendrait-elle comme page de magazine ?
+2. **La soustraction.** Sans cet effet, le site serait-il meilleur ? Si oui, on le retire.
+3. **La narration.** Ce mouvement dit-il quelque chose de Glwadys ? Sinon, il est décoratif.

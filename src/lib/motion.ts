@@ -92,20 +92,13 @@ export const MQ = {
 } as const;
 
 /**
- * Budget de scroll par acte, en pourcentage de la hauteur du viewport.
- * Défini avant le build (docs/motion-system.md) pour que la longueur totale
- * reste tenue. Le sens de correction par défaut est vers le bas.
+ * Budget de scroll des actes à longueur fixe, en pourcentage de la hauteur
+ * d'écran. L'ouverture et le carnet calculent la leur depuis leur partition.
+ * Le sens de correction par défaut est vers le bas.
  */
 export const SCROLL = {
-  hero: 180,
-  social: 368,
-  phone: 576,
-  immersion: 408,
-  contactSheet: 200,
-  moodboard: 200,
-  strategy: 230,
-  journey: 390, // Six distinct cinematic beats, paced to remain readable.
-  expertise: 460, // Seven full editorial chapter readings, then one paper handoff.
+  journey: 390, // Six chapitres, chacun le temps d'être lu.
+  expertise: 460, // Sept planches lues en entier, puis le passage à la page du manifeste.
 } as const;
 
 /** Le mobile recompose et raccourcit : ~70 % du budget desktop. */
