@@ -4,7 +4,7 @@ import { useRef } from 'react';
 
 import type { Content } from '@/content';
 import type { Locale } from '@/content/locales';
-import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
+import { gsap, gsapReverting, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import { DUR, EASE, MQ, SCROLL, SCRUB, scrollLength } from '@/lib/motion';
 import { ExpertiseOpeningFrame } from '@/acts/ActExpertise/ExpertiseOpeningFrame';
 import expertiseStyles from '@/acts/ActExpertise/ActExpertise.module.css';
@@ -116,7 +116,15 @@ export function ActJourney({ content, locale }: Props) {
             });
           };
 
+          // Écritures de scrub : jamais enregistrées dans le contexte. Un
+          // `gsap.set` lancé depuis un onUpdate y serait conservé à chaque image
+          // (mémoire qui croît à chaque passage), puis rejoué à l'envers au
+          // changement de breakpoint. Le nettoyage ci-dessous remet tout à plat.
           const updateFocus = () => {
+            if (gsapReverting()) return;
+            context.ignore(paintFocus);
+          };
+          const paintFocus = () => {
             gsap.set(progressBar, { scaleY: driver.value });
             if (!isDesktop) {
               // Mobile : une page photographique par chapitre, balayée par un
@@ -201,7 +209,10 @@ export function ActJourney({ content, locale }: Props) {
               scrub: SCRUB.rail,
               anticipatePin: 1,
               invalidateOnRefresh: true,
-              onRefresh: () => { measure(); updateFocus(); },
+              onRefresh: () => {
+                measure();
+                updateFocus();
+              },
               onToggle: ({ isActive }) => {
                 trackEl.style.willChange = isActive ? 'transform' : '';
               },
@@ -364,7 +375,14 @@ export function ActJourney({ content, locale }: Props) {
           return () => {
             cleanups.forEach((fn) => fn());
             trackEl.style.willChange = '';
+            gsap.killTweensOf(counter);
             gsap.set(counter, { clearProps: 'transform' });
+            // updateFocus écrit pendant le scrub, hors du contexte enregistré :
+            // sans ce nettoyage, les volets du mobile (clip-path refermé, cartes
+            // masquées) survivent au retour sur desktop et les cartes restent noires.
+            gsap.set(entries, { clearProps: 'transform,opacity,visibility,clipPath,zIndex,pointerEvents' });
+            gsap.set(q('[data-journey-ink]'), { clearProps: 'opacity,visibility' });
+            gsap.set([...media, ...shifts, trackEl, progressBar], { clearProps: 'transform' });
             entries.forEach((entry, index) => {
               if (index === 0) entry.dataset.active = 'true';
               else delete entry.dataset.active;

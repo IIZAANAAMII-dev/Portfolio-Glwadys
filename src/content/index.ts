@@ -616,7 +616,7 @@ const ko: Content = {
   },
   phone: {
     heading: '실제 맥락 속의 콘텐츠',
-    beats: ['Feed', 'Focus', 'Story', 'Campaign'],
+    beats: ['피드', '포커스', '스토리', '캠페인'],
     notes: ['알아볼 수 있는 리듬을 만듭니다.', '하나의 디테일에 시선을 머물게 합니다.', '콘텐츠에 맥락을 더합니다.', '하나의 의도로 포맷을 연결합니다.'],
   },
   immersion: {

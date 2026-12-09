@@ -17,7 +17,7 @@ export function NotebookFrame({ locale, marker, className }: {
         <span className={styles.marginRule} />
       </div>
       <figure className={styles.image} data-notebook-frame-image>
-        <Media item={contactSheet[0]!} locale={locale} compact loading="eager" sizes="(max-width: 1023px) 64vw, 28vw" />
+        <Media item={contactSheet[0]!} locale={locale} compact loading="eager" fetchPriority="low" sizes="(max-width: 1023px) 64vw, 28vw" />
       </figure>
       <span className={`${styles.folio} micro`} data-notebook-folio>01 / ATELIER</span>
     </div>

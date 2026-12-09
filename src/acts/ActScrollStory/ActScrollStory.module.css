@@ -1183,6 +1183,9 @@
 
   .motionStory { display: none; }
   .reducedStory { display: block; }
+  /* Même tirage que le film : la tonalité « graphite » de Media ne doit pas
+     désaturer la version sans mouvement. */
+  .reducedStory img { filter: none !important; }
 
   .reducedPanel {
     position: relative;

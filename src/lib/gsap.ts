@@ -29,4 +29,14 @@ gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
  */
 gsap.defaults({ overwrite: 'auto' });
 
+/**
+ * Vrai pendant qu'un contexte GSAP se défait (changement de breakpoint,
+ * démontage). Un onUpdate de scrub rejoué à ce moment-là ne doit rien écrire :
+ * il repeindrait l'état d'un breakpoint qui n'existe plus.
+ */
+export function gsapReverting(): boolean {
+  const core = gsap.core as unknown as { reverting?: () => unknown };
+  return Boolean(core.reverting?.());
+}
+
 export { gsap, ScrollTrigger, Flip, SplitText, useGSAP };

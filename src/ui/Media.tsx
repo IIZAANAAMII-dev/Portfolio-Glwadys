@@ -21,6 +21,11 @@ interface MediaProps {
   preload?: boolean;
   /** Charge immédiatement un média de raccord sans créer un second preload global. */
   loading?: 'eager' | 'lazy';
+  /**
+   * `low` pour un média de raccord chargé tôt mais vu loin dans le film : il ne
+   * concurrence pas l'image d'ouverture, et React n'en fait pas un preload.
+   */
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 /**
@@ -44,6 +49,7 @@ export function Media({
   sizes = '(max-width: 1023px) 60vw, 30vw',
   preload,
   loading,
+  fetchPriority,
 }: MediaProps) {
   const frameStyle = {
     '--ratio': ratioValue[item.ratio],
@@ -71,6 +77,7 @@ export function Media({
           sizes={sizes}
           preload={preload ?? item.priority}
           loading={preload ?? item.priority ? undefined : loading}
+          fetchPriority={fetchPriority}
         />
       </div>
     );
