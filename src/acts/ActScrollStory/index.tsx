@@ -141,8 +141,8 @@ const FEED_CELLS = [
   phoneFeed[1]!,
   phoneFeed[2]!,
   phoneFeed[3]!,
-  socialSatellites[4]!,
-  socialSatellites[3]!,
+  socialSatellites[2]!,
+  socialSatellites[1]!,
 ] as const;
 
 /** Approche retouchée à la main sur deux paires du prénom (en em). */

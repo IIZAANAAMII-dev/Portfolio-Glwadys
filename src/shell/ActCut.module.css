@@ -10,8 +10,8 @@
 
   position: fixed;
   inset: 0;
-  /* Sous le grain et la navigation : la matière et le repère restent posés. */
-  z-index: calc(var(--z-grain) - 1);
+  /* Sous la navigation : le repère reste posé pendant la coupe. */
+  z-index: var(--z-cut);
   background: var(--cut-ink);
   color: var(--paper);
   pointer-events: none;

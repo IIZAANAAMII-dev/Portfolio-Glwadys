@@ -8,7 +8,6 @@ import { localePath, shareImage, siteOrigin } from '@/lib/site';
 import { ActCut } from '@/shell/ActCut';
 import { BottomNav } from '@/shell/BottomNav';
 import { CustomCursor } from '@/shell/CustomCursor';
-import { Grain } from '@/shell/Grain';
 import { SmoothScroll } from '@/shell/SmoothScroll';
 
 import { fontVariables, KOREAN_FONT_CSS } from '../fonts';
@@ -144,11 +143,14 @@ export default async function LocaleLayout({
         <ActCut names={actNames} />
         {/* La navigation précède le contenu dans l'ordre du document : au clavier,
             elle vient juste après le lien d'évitement, pas après le contact. */}
-        <BottomNav content={content} locale={typed} />
+        <BottomNav
+          content={content}
+          locale={typed}
+          languageHrefs={{ fr: localePath('fr'), en: localePath('en'), ko: localePath('ko') }}
+        />
         <SmoothScroll>
           <main id="main">{children}</main>
         </SmoothScroll>
-        <Grain />
         <CustomCursor />
       </body>
     </html>

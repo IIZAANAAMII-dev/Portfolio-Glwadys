@@ -390,7 +390,6 @@ export function WorkJourneyBridge({ content, locale }: Props) {
 
   return (
     <section ref={root} className={styles.bridge} data-work-journey-bridge aria-hidden="true">
-      <span id="act-journey-handoff" className={styles.journeyMarker} />
       <div ref={stage} className={styles.stage} data-count="1">
         <span className={`${styles.chapter} micro`} data-bridge-rise>
           06 / Portfolio

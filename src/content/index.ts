@@ -62,7 +62,6 @@ export interface Content {
   hero: {
     firstName: string;
     lastName: string;
-    disciplines: string[];
   };
   social: {
     /** Titre accessible de l'acte, non affiché en grand. */
@@ -188,7 +187,6 @@ const fr: Content = {
   hero: {
     firstName: 'Glwadys',
     lastName: 'Dalleau',
-    disciplines: ['Content', 'Social', 'Brand Strategy'],
   },
   social: {
     heading: 'Le contenu',
@@ -396,7 +394,6 @@ const en: Content = {
   hero: {
     firstName: 'Glwadys',
     lastName: 'Dalleau',
-    disciplines: ['Content', 'Social', 'Brand Strategy'],
   },
   social: {
     heading: 'The content',
@@ -604,7 +601,6 @@ const ko: Content = {
   hero: {
     firstName: 'Glwadys',
     lastName: 'Dalleau',
-    disciplines: ['Content', 'Social', 'Brand Strategy'],
   },
   social: {
     heading: '콘텐츠',

@@ -246,7 +246,7 @@ export function ActJourney({ content, locale }: Props) {
             const goTo = (index: number) => {
               const target = chapterScroll(Math.max(0, Math.min(last, index)));
               const distance = Math.abs(target - window.scrollY) / window.innerHeight;
-              glideTo(target, Math.min(1.6, 0.55 + distance * 0.35));
+              glideTo(target, Math.min(DUR.cinematic, 0.55 + distance * 0.2));
             };
 
             // Une saisie de l'utilisateur coupe toujours la glissade en cours.
@@ -282,13 +282,8 @@ export function ActJourney({ content, locale }: Props) {
 
             // Glisser : la souris tire le rail, le scroll reste l'unique source.
             if (window.matchMedia('(pointer: fine)').matches) {
-              const frames = Array.from(stageEl.querySelectorAll<HTMLElement>('[data-journey-media] [data-cursor]'));
-              frames.forEach((frame) => frame.setAttribute('data-cursor', 'drag'));
               stageEl.setAttribute('data-cursor', 'drag');
-              cleanups.push(() => {
-                frames.forEach((frame) => frame.setAttribute('data-cursor', 'view'));
-                stageEl.removeAttribute('data-cursor');
-              });
+              cleanups.push(() => stageEl.removeAttribute('data-cursor'));
 
               const THRESHOLD = 6;
               let pointerId = -1;

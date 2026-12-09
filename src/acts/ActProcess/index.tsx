@@ -20,7 +20,7 @@ interface Props {
 
 /**
  * ACTE 05 — LE CARNET (scène 4 « The Page Turn » → scène 5 « The Vault »).
- * docs/flagship/23-sonnet-cinematic-creative-treatment.md
+ * Partition et raccords : docs/motion-system.md, § 6.
  *
  * Le seul acte clair du film. Un livre relié, UN objet : la planche-contact
  * reçue de la chambre noire est la première page de droite. Chaque feuillet

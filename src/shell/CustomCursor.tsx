@@ -10,11 +10,10 @@ import { SHELL_EVENTS } from '@/lib/scrollControl';
 import styles from './CustomCursor.module.css';
 import { initMagnetic } from './magnetic';
 
-type CursorMode = 'view' | 'drag' | 'link' | 'open';
+type CursorMode = 'drag' | 'link' | 'open';
 
 /** Vocabulaire du curseur : un verbe par mode, dans les trois langues. */
 const VERBS: Record<CursorMode, Record<Locale, string>> = {
-  view: { fr: 'Voir', en: 'View', ko: '보기' },
   drag: { fr: 'Glisser', en: 'Drag', ko: '드래그' },
   link: { fr: 'Lire', en: 'Read', ko: '읽기' },
   open: { fr: 'Ouvrir', en: 'Open', ko: '열기' },

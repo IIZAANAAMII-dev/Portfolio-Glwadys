@@ -10,15 +10,6 @@
   background: var(--wood-brown);
 }
 
-.journeyMarker {
-  position: absolute;
-  top: 8%;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  pointer-events: none;
-}
-
 .stage {
   --column: 28%;
   position: sticky;

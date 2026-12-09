@@ -5,20 +5,19 @@
  * Les plugins sont enregistrés une seule fois pour tout le projet : les
  * enregistrements dispersés sont une source classique de doublons.
  *
- * Flip, SplitText et ScrollTrigger font partie du paquet npm public depuis
+ * SplitText et ScrollTrigger font partie du paquet npm public depuis
  * GSAP 3.13 — aucune licence requise.
  */
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Flip } from 'gsap/Flip';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 
 /* `useGSAP` est un hook React, pas un plugin GSAP : le passer à
    registerPlugin() est sans effet et masque les vraies erreurs
    d'enregistrement. Il est simplement réexporté. */
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /**
  * Aucun `ease` ni `duration` global : les timelines scrubées au scroll doivent
@@ -39,4 +38,4 @@ export function gsapReverting(): boolean {
   return Boolean(core.reverting?.());
 }
 
-export { gsap, ScrollTrigger, Flip, SplitText, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };

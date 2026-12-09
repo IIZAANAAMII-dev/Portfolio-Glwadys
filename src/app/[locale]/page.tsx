@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       </div>
       {/* Projets : la coupe se pose sur le cadre « Sélection » composé, pas sur
           le repère de navigation placé en plein iris. */}
-      <div data-act-work-content data-act-land="act-work">
+      <div data-act-land="act-work">
         <ActWork content={content} locale={locale} />
       </div>
       <div id="act-journey-scene">
@@ -34,9 +34,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <div id="act-expertise">
         <ActExpertise content={content} />
       </div>
-      <div data-act-contact-content>
-        <ActContact content={content} />
-      </div>
+      <ActContact content={content} />
     </>
   );
 }

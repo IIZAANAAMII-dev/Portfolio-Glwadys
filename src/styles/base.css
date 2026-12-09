@@ -127,20 +127,12 @@ textarea,
 
 /* ---------- PRIMITIVES TYPOGRAPHIQUES ---------- */
 
-.monument,
 .display,
 .title {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   font-weight: 400;
   text-wrap: balance;
-}
-
-.monument {
-  font-size: var(--t-monument);
-  line-height: var(--lh-monument);
-  letter-spacing: var(--tr-monument);
-  text-transform: uppercase;
 }
 
 .display {
@@ -184,11 +176,6 @@ textarea,
   letter-spacing: var(--tr-micro);
 }
 
-.vertical-label {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-}
-
 /* ---------- MATIÈRE NOTEBOOK ----------
    Ces primitives sont rares et utilitaires : jamais une pluie de stickers. */
 
@@ -212,16 +199,6 @@ textarea,
   box-shadow: var(--paper-shadow);
 }
 
-.paper-tape {
-  display: block;
-  width: clamp(3.4rem, 6vw, 6rem);
-  height: 1.15rem;
-  background: rgb(var(--champagne-rgb) / 0.42);
-  border-inline: 1px solid rgb(var(--ink-rgb) / 0.08);
-  box-shadow: 0 1px 0 rgb(var(--ivory-rgb) / 0.34) inset;
-  transform: rotate(-3deg);
-}
-
 .editorial-stamp {
   display: inline-flex;
   align-items: center;
@@ -236,23 +213,6 @@ textarea,
   line-height: 1;
   text-transform: uppercase;
   transform: rotate(-2deg);
-}
-
-.paper-clip {
-  display: block;
-  width: 0.8rem;
-  height: 2.7rem;
-  border: 1px solid rgb(var(--ink-rgb) / 0.48);
-  border-radius: 999px;
-  transform: rotate(8deg);
-}
-
-.pencil-rule {
-  display: block;
-  height: 1px;
-  background: rgb(var(--ink-rgb) / 0.38);
-  transform: rotate(-0.35deg);
-  transform-origin: left center;
 }
 
 /* ---------- MASK REVEAL ----------
@@ -305,19 +265,6 @@ body[data-locale='ko'] {
   color: var(--on-surface);
 }
 
-.act-pin {
-  position: relative;
-  /* `flow-root` garde le contexte de formatage qu'offrait `hidden`. */
-  display: flow-root;
-  height: 100vh;
-  height: 100svh;
-  /* `clip` et non `hidden` : même découpe, mais ni conteneur de scroll (un
-     focus ou une ancre ne peut plus décaler la scène) ni aplatissement des
-     descendants en `preserve-3d`. */
-  overflow: hidden;
-  overflow: clip;
-}
-
 /* ---------- FILET ---------- */
 
 .rule {
@@ -325,10 +272,6 @@ body[data-locale='ko'] {
   height: 1px;
   background: var(--rule);
   width: 100%;
-}
-
-.rule-champagne {
-  background: rgb(var(--champagne-rgb) / 0.25);
 }
 
 /* ---------- ACCESSIBILITÉ ---------- */

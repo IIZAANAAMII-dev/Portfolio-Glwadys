@@ -93,7 +93,7 @@ export const MQ = {
 
 /**
  * Budget de scroll par acte, en pourcentage de la hauteur du viewport.
- * Défini avant le build (docs/storyboard.md) pour que la longueur totale
+ * Défini avant le build (docs/motion-system.md) pour que la longueur totale
  * reste tenue. Le sens de correction par défaut est vers le bas.
  */
 export const SCROLL = {

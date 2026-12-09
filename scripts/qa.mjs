@@ -9,9 +9,12 @@
  *   node scripts/qa.mjs viewports          la Hero sur tous les points de contrôle
  *   node scripts/qa.mjs reduced            variante prefers-reduced-motion
  *   node scripts/qa.mjs reverse            scroll inverse (détection d'états cassés)
+ *   node scripts/qa.mjs chapter            le film d'ouverture, en hauteurs d'écran
  *
  * Options : --url=… --locale=fr|en|ko --out=nom --steps=N --from=vh
- *           --vh=vh --fast --reverse --console
+ *           --vh=vh --fast --reverse --mobile --console
+ *
+ * Les captures vont dans docs/qa/ (ignoré par git).
  */
 
 import { chromium } from 'playwright';
@@ -142,15 +145,16 @@ async function run() {
     }
     await context.close();
   } else if (preset === 'chapter') {
-    // Le chapitre 1 est pinné : on échantillonne en *hauteurs de viewport*,
-    // ce qui correspond exactement à l'unité de la partition (index.tsx).
+    // Le film d'ouverture est pinné : on échantillonne en *hauteurs d'écran*,
+    // l'unité de sa partition (T.end = 8,74 ; × 0,74 sous 1024 px, voir
+    // src/acts/ActScrollStory/index.tsx).
     const mobile = has('mobile');
     const viewport = mobile ? MOBILE : DESKTOP;
     const { context, page } = await makePage(viewport);
     await page.goto(URL, { waitUntil: 'load' });
     await sleep(3400);
     const from = Number(flag('from', 0));
-    const span = Number(flag('vh', 9.82));
+    const span = Number(flag('vh', mobile ? 8.74 * 0.74 : 8.74));
     const steps = Number(flag('steps', 24));
     const settle = has('fast') ? 90 : 700;
     await scrollTo(page, Math.round(from * viewport.height), settle);

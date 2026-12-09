@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { htmlLang, locales } from '@/content/locales';
+import { defaultLocale, htmlLang, locales } from '@/content/locales';
 import { localeUrl } from '@/lib/site';
 
 // Fichier figé au build : requis par l'export statique (GitHub Pages).
@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return locales.map((locale) => ({
     url: localeUrl(locale),
     changeFrequency: 'monthly',
-    priority: locale === 'fr' ? 1 : 0.8,
+    priority: locale === defaultLocale ? 1 : 0.8,
     alternates: { languages },
   }));
 }

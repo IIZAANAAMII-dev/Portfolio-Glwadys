@@ -15,6 +15,9 @@ import styles from './BottomNav.module.css';
 interface Props {
   content: Content;
   locale: Locale;
+  /** Adresse de chaque langue, calculée au build (`localePath`) : `/en` sur
+   * Vercel, `/Portfolio-Glwadys/en/` en export. Jamais de redirection en route. */
+  languageHrefs: Record<Locale, string>;
 }
 
 /** Ancres des actes. `home` remonte au début du film. */
@@ -28,7 +31,7 @@ const TARGETS = [
 
 type NavKey = (typeof TARGETS)[number]['key'];
 
-export function BottomNav({ content, locale }: Props) {
+export function BottomNav({ content, locale, languageHrefs }: Props) {
   const root = useRef<HTMLElement>(null);
   const languageButton = useRef<HTMLButtonElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
@@ -274,7 +277,7 @@ export function BottomNav({ content, locale }: Props) {
           <a
             key={l}
             className={styles.lang}
-            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/${l}/`}
+            href={languageHrefs[l]}
             hrefLang={l}
             aria-current={l === locale ? 'true' : undefined}
           >

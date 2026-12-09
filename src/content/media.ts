@@ -5,7 +5,7 @@ import type { Locale } from './locales';
  *
  * Aucune image n'est codée en dur dans un composant. Tant qu'un `src` est
  * absent, l'emplacement est rendu comme une **réservation éditoriale cotée**
- * (voir docs/creative-notebook-direction.md). Renseigner `src` suffit à basculer sur
+ * (voir docs/asset-manifest.md). Renseigner `src` suffit à basculer sur
  * l'image réelle : même ratio, même place, aucun recalage d'animation.
  *
  * Procédure de livraison : docs/asset-manifest.md
@@ -91,11 +91,6 @@ const PHOTO = {
     },
     '50% 56%',
   ),
-  heroFrame: photo('editorial/hero-frame.jpg', {
-    fr: 'Table de direction créative avec tirage, pince métallique et papiers bordeaux.',
-    en: 'Creative direction table with a print, metal clip and burgundy papers.',
-    ko: '인화 사진, 금속 클립, 버건디 종이가 놓인 크리에이티브 디렉션 테이블.',
-  }),
   socialCampaign: photo('social/social-campaign.jpg', {
     fr: 'Deux mains organisent des tirages pour une production de contenu.',
     en: 'Two hands arrange photographic prints for a content production.',
@@ -118,20 +113,6 @@ const PHOTO = {
       ko: '짙은 코트와 버건디 스카프를 두르고 마르세유의 바다를 향해 걷는 여성.',
     },
     '32% 50%',
-  ),
-  socialObject: photo('social/social-object.jpg', {
-    fr: 'Appareil photo noir, planche contact et crayon bordeaux sur papier ivoire.',
-    en: 'Black camera, contact sheet and burgundy pencil on ivory paper.',
-    ko: '아이보리 종이 위의 검은 카메라, 콘택트 시트, 버건디 연필.',
-  }),
-  socialCommunity: photo(
-    'social/social-community.jpg',
-    {
-      fr: 'Quatre femmes collaborent autour d’une table de création baignée de lumière.',
-      en: 'Four women collaborate around a creative table filled with warm daylight.',
-      ko: '따뜻한 햇빛이 드는 작업 테이블에서 협업하는 네 명의 여성.',
-    },
-    '50% 44%',
   ),
   creativeDirector: photo(
     'social/creative-director-studio-v2.jpg',
@@ -229,11 +210,6 @@ const PHOTO = {
     },
     '50% 43%',
   ),
-  mgcShared: photo('mgc/mgc-shared.jpg', {
-    fr: 'Papiers ivoire et ruban bordeaux traversés par des reflets d’eau.',
-    en: 'Ivory papers and burgundy ribbon crossed by moving water reflections.',
-    ko: '물결 빛이 스치는 아이보리 종이와 버건디 리본.',
-  }),
   mgcEditorialWall: photo(
     'mgc/mgc-editorial-wall-v2.jpg',
     {
@@ -261,11 +237,6 @@ const PHOTO = {
     },
     '50% 55%',
   ),
-  comptoirShop: photo('comptoir/comptoir-shop.jpg', {
-    fr: 'Table de merchandising avec chocolats, bocaux et papiers dans une épicerie chaleureuse.',
-    en: 'Merchandising table with chocolate, jars and papers in a warm gourmet shop.',
-    ko: '따뜻한 식료품점의 초콜릿, 유리병, 종이로 꾸민 상품 진열대.',
-  }),
   comptoirCraft: photo(
     'comptoir/comptoir-craft-v2.jpg',
     {
@@ -286,32 +257,17 @@ const PHOTO = {
   ),
 } as const;
 
-/* ---------- ACT 00 — fragments d'ouverture (aucun visage) ----------
-   Deux fragments transitoires seulement : ils entrent puis quittent le cadre
-   pendant la morphose vers la Hero. Les deux autres fragments visibles à
-   l'ouverture sont `heroFrame` et `heroVertical`, qui eux *restent* et
-   deviennent la couverture. Desktop : 4 fragments. Mobile : les 2 persistants. */
-export const openingMedia: MediaItem[] = [
-  item('open-01', 'texture', '1:1', 'graphite', PHOTO.heroFrame),
-  item('open-02', 'macro', '3:2', 'blush', PHOTO.mgcShared),
-];
-
-/* ---------- ACT 01 — couverture ----------
-   `hero-vertical` est l'élément persistant central du site : il traverse
-   la Hero, le monde social, et devient l'écran du téléphone. */
+/* ---------- Ouverture (ActScrollStory) ----------
+   `hero-vertical` est la première image du site : l'ouverture se déploie sur
+   elle avant de traverser le monde social, puis les formats du téléphone. */
 export const heroVertical: MediaItem = item('hero-vertical', 'story', '9:16', 'graphite', {
   ...PHOTO.heroVertical,
   priority: true,
 });
-export const heroFrame: MediaItem = item('hero-frame', 'campaign', '4:5', 'blush', {
-  ...PHOTO.heroFrame,
-});
 
-/* ---------- ACT 02 — monde social ---------- */
+/** Photogramme Direction (`social-01`) et deux vignettes de la grille Feed. */
 export const socialSatellites: MediaItem[] = [
   item('social-01', 'portrait', '4:5', 'paper-deep', PHOTO.creativeDirector),
-  item('social-02', 'campaign', '3:2', 'blush', PHOTO.contactEditorial),
-  item('social-03', 'note', '1:1', 'graphite', PHOTO.editorialTools),
   item('social-04', 'social', '3:2', 'paper', PHOTO.mgcEditorialWall),
   item('social-05', 'campaign', '4:5', 'blush', PHOTO.socialCampaign),
 ];
@@ -322,7 +278,7 @@ export const behindMedia: MediaItem[] = [
   item('behind-planning', 'planning', '4:5', 'paper', PHOTO.planning),
 ];
 
-/* ---------- ACT 03 — téléphone ---------- */
+/** Formats de l'écran 9:16 : grille Feed, Focus, Story. */
 export const phoneFeed: MediaItem[] = [
   item('phone-feed-01', 'note', '1:1', 'graphite', PHOTO.editorialTools),
   item('phone-feed-02', 'portrait', '1:1', 'blush', PHOTO.creativeDirector),
@@ -331,7 +287,7 @@ export const phoneFeed: MediaItem[] = [
 ];
 export const phoneStory: MediaItem = item('phone-story', 'story', '9:16', 'bordeaux', PHOTO.socialReel);
 
-/** Master paysage haute définition du portail téléphone → immersion. */
+/** Master paysage : l'écran s'ouvre sur cette campagne plein cadre. */
 export const socialPortal: MediaItem = item(
   'social-portal',
   'campaign',
@@ -340,19 +296,9 @@ export const socialPortal: MediaItem = item(
   PHOTO.socialPortal,
 );
 
-/* ---------- ACT 04 — plans de la scène immersive ----------
-   Réutilisent volontairement les médias déjà vus : on retraverse ce que
-   l'on vient de voir. Contrainte technique : ≤ 2048 px. */
-export const depthMedia: MediaItem[] = [
-  socialPortal,
-  item('depth-02', 'story', '9:16', 'graphite', PHOTO.heroVertical),
-  item('depth-03', 'macro', '1:1', 'bordeaux', PHOTO.yunaProduct),
-  item('depth-04', 'texture', '16:9', 'paper-deep', PHOTO.mgcShared),
-  item('depth-05', 'social', '4:5', 'graphite', PHOTO.mgcUgc),
-  item('depth-06', 'reel', '9:16', 'blush', PHOTO.yunaSocial),
-];
-
-/* ---------- ACT 05 — planche contact ---------- */
+/* ---------- Carnet (ActProcess) ----------
+   `sheet-01` est aussi le tirage du cadre partagé entre l'ouverture et le
+   carnet (`src/ui/NotebookFrame.tsx`). */
 export const contactSheet: MediaItem[] = [
   item('sheet-01', 'moodboard', '4:5', 'paper-deep', PHOTO.contactEditorial),
   item('sheet-02', 'note', '1:1', 'paper', PHOTO.editorialTools),
@@ -364,7 +310,7 @@ export const contactSheet: MediaItem[] = [
   item('sheet-08', 'note', '1:1', 'paper-deep', PHOTO.portfolioThread),
 ];
 
-/* ---------- ACT 06 — projets ---------- */
+/* ---------- Projets (ActWork) ---------- */
 export const yunaMedia: MediaItem[] = [
   item('yuna-campaign', 'campaign', '4:5', 'graphite', { ...PHOTO.yunaCampaign, project: 'yuna' }),
   item('yuna-macro', 'macro', '1:1', 'blush', { ...PHOTO.yunaMacro, project: 'yuna' }),
@@ -378,19 +324,14 @@ export const yunaShared: MediaItem = item('yuna-shared', 'campaign', '4:5', 'blu
 
 export const mgcMedia: MediaItem[] = [
   item('mgc-community', 'social', '1:1', 'paper-deep', PHOTO.mgcCommunity),
-  item('mgc-event', 'campaign', '3:2', 'blush', PHOTO.mgcEditorialWall),
-  item('mgc-ugc-01', 'social', '4:5', 'paper', PHOTO.mgcEvent),
-  item('mgc-ugc-02', 'social', '4:5', 'paper-deep', PHOTO.mgcUgc),
+  item('mgc-wall', 'campaign', '3:2', 'blush', PHOTO.mgcEditorialWall),
+  item('mgc-event', 'social', '4:5', 'paper', PHOTO.mgcEvent),
+  item('mgc-ugc', 'social', '4:5', 'paper-deep', PHOTO.mgcUgc),
 ].map((m) => ({ ...m, project: 'mgc' as const }));
-/** Média du handoff MGC → Comptoir : plein cadre puis glissement vers bordeaux. */
-export const mgcShared: MediaItem = item('mgc-shared', 'texture', '16:9', 'paper-deep', {
-  ...PHOTO.mgcShared,
-  project: 'mgc',
-});
 
 export const comptoirMedia: MediaItem[] = [
   item('comptoir-product', 'product', '4:5', 'bordeaux', PHOTO.comptoirProduct),
-  item('comptoir-shop', 'campaign', '3:2', 'bordeaux', PHOTO.comptoirCraft),
+  item('comptoir-craft', 'campaign', '3:2', 'bordeaux', PHOTO.comptoirCraft),
 ].map((m) => ({ ...m, project: 'comptoir' as const }));
 /** Support du seul zoom macro lent de l'acte. */
 export const comptoirTexture: MediaItem = item('comptoir-texture', 'texture', '16:9', 'bordeaux', {
@@ -398,15 +339,7 @@ export const comptoirTexture: MediaItem = item('comptoir-texture', 'texture', '1
   project: 'comptoir',
 });
 
-/* ---------- ACT 07 — parcours ---------- */
-export const portfolioThread: MediaItem = item(
-  'portfolio-thread',
-  'note',
-  '4:5',
-  'paper-deep',
-  PHOTO.portfolioThread,
-);
-
+/* ---------- Parcours (ActJourney) ---------- */
 const journeyPhotos = [
   PHOTO.contactEditorial,
   PHOTO.yunaCampaign,
@@ -432,29 +365,3 @@ export const journeyMedia: MediaItem[] = [
     journeyPhotos[i] ?? PHOTO.heroVertical,
   );
 });
-
-/** Index de tous les emplacements, pour l'état d'avancement des assets. */
-export const allMedia: MediaItem[] = [
-  ...openingMedia,
-  heroVertical,
-  heroFrame,
-  ...socialSatellites,
-  ...behindMedia,
-  ...phoneFeed,
-  phoneStory,
-  ...depthMedia,
-  ...contactSheet,
-  ...yunaMedia,
-  yunaShared,
-  ...mgcMedia,
-  mgcShared,
-  ...comptoirMedia,
-  comptoirTexture,
-  portfolioThread,
-  ...journeyMedia,
-];
-
-export function mediaProgress() {
-  const provided = allMedia.filter((m) => Boolean(m.src)).length;
-  return { provided, total: allMedia.length };
-}
