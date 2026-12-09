@@ -166,6 +166,8 @@ export function ActProcess({ content, locale }: Props) {
 
         const baseBits = q<HTMLElement>('[data-base-bit]');
         const contactThumbs = q<HTMLElement>('[data-contact-thumb]');
+        const contactStrip = one('[data-contact-strip]');
+        const underBook = q<HTMLElement>('[data-under-iris], [data-notebook-frame="process"]');
         const leafIntro = q<HTMLElement>('[data-leaf="0"] [data-leaf-intro]');
         const leafFolio = one('[data-leaf-folio]');
         const sweep = one('[data-sweep]');
@@ -176,7 +178,11 @@ export function ActProcess({ content, locale }: Props) {
            l'original, le feuillet prend sa place sans un pixel d'écart. */
         gsap.set([entryImage, entryFolio], { autoAlpha: 0 });
         gsap.set(baseBits, { autoAlpha: 0, y: 14 });
+        // La bande encre n'apparaît jamais sans ses vignettes : elle monte avec elles.
+        gsap.set(contactStrip, { autoAlpha: 0 });
         gsap.set(contactThumbs, { autoAlpha: 0, yPercent: 18 });
+        gsap.set(q<HTMLElement>('[data-front-lit]'), { autoAlpha: 0 });
+        gsap.set(q<HTMLElement>('[data-back-cast]'), { autoAlpha: 0 });
         gsap.set(leafIntro, { autoAlpha: 0, y: 12 });
         gsap.set(sweep, { autoAlpha: 0 });
         leaves.forEach((leaf, index) => {
@@ -221,11 +227,46 @@ export function ActProcess({ content, locale }: Props) {
           onRefresh: (self) => gsap.set(rootEl, { autoAlpha: self.scroll() >= self.start ? 1 : 0 }),
         });
 
+        /* ---- Texte « latché » (D1) : la géométrie suit le scroll, le texte joue en
+           temps réel au franchissement d'un seuil, avec hystérésis. ---- */
+        const latches: Array<(time: number, immediate: boolean) => void> = [];
+        const latch = (
+          targets: ArrayLike<Element> | Element | null,
+          on: number,
+          off: number,
+          shown: gsap.TweenVars,
+          hidden: gsap.TweenVars,
+        ) => {
+          if (!targets || ('length' in targets && !targets.length)) return;
+          let state = false;
+          latches.push((time, immediate) => {
+            const next = state ? time >= off : time >= on;
+            if (next === state && !immediate) return;
+            state = next;
+            if (immediate) {
+              gsap.set(targets, { autoAlpha: next ? 1 : 0, ...(next ? shown : hidden) });
+            } else if (next) {
+              gsap.to(targets, { autoAlpha: 1, ...shown, duration: 0.9, ease: 'expo.out', stagger: 0.07, overwrite: true });
+            } else {
+              gsap.to(targets, { autoAlpha: 0, ...hidden, duration: 0.3, ease: 'power2.in', stagger: 0, overwrite: true });
+            }
+          });
+        };
+        latch(baseBits, P.intro + 0.1, P.intro + 0.03, { y: 0 }, { y: 14 });
+        latch(leafIntro, P.intro + 0.1, P.intro + 0.03, { y: 0 }, { y: 12 });
+        let latchPrimed = false;
+        tl.eventCallback('onUpdate', () => {
+          const time = tl.time();
+          latches.forEach((fn) => fn(time, !latchPrimed));
+          latchPrimed = true;
+        });
+        const unprime = () => { latchPrimed = false; };
+        ScrollTrigger.addEventListener('refresh', unprime);
+
         /* ---- La planche s'écrit sur la page de gauche ---- */
         tl.addLabel('entry', 0)
-          .to(baseBits, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.06, ease: 'power3.out' }, P.intro)
-          .to(contactThumbs, { autoAlpha: 1, yPercent: 0, duration: 0.24, stagger: 0.05, ease: 'power3.out' }, P.intro + 0.18)
-          .to(leafIntro, { autoAlpha: 1, y: 0, duration: 0.24, stagger: 0.06, ease: 'power3.out' }, P.intro + 0.12);
+          .to(contactStrip, { autoAlpha: 1, duration: 0.2, ease: 'power2.out' }, P.intro + 0.16)
+          .to(contactThumbs, { autoAlpha: 1, yPercent: 0, duration: 0.24, stagger: 0.05, ease: 'power3.out' }, P.intro + 0.2);
         // Mobile : le titre de la planche prend la place du folio d'atelier.
         if (!isDesktop) tl.to(leafFolio, { autoAlpha: 0, duration: 0.12 }, P.intro);
 
@@ -239,18 +280,29 @@ export function ActProcess({ content, locale }: Props) {
           const frontShade = leaf.querySelector<HTMLElement>('[data-front-shade]');
           const backShade = leaf.querySelector<HTMLElement>('[data-back-shade]');
           const backTerm = leaf.querySelectorAll<HTMLElement>('[data-back-term]');
+          const frontLit = leaf.querySelector<HTMLElement>('[data-front-lit]');
+          const prevCast = index > 0 ? leaves[index - 1]?.querySelector<HTMLElement>('[data-back-cast]') : null;
           tl.addLabel(`turn-${index + 1}`, at);
           if (isDesktop) {
+            // Le feuillet d'avant est entièrement recouvert : on le retire du rendu.
+            if (index > 0) tl.to(leaves[index - 1]!, { autoAlpha: 0, duration: 0.01 }, at + P.turn);
+            if (prevCast) {
+              tl.to(prevCast, { autoAlpha: 1, duration: P.turn * 0.3, ease: 'power1.out' }, at + P.turn * 0.5)
+                .to(prevCast, { autoAlpha: 0, duration: P.turn * 0.2, ease: 'power1.in' }, at + P.turn * 0.8);
+            }
             tl.set(leaf, { zIndex: 100 + index }, at)
               .to(leaf, { rotationY: -180, duration: P.turn, ease: 'power2.inOut' }, at)
               .to(frontShade, { autoAlpha: 0.5, duration: P.turn / 2, ease: 'power1.in' }, at)
               .to(backShade, { autoAlpha: 0, duration: P.turn / 2, ease: 'power1.out' }, at + P.turn / 2)
-              .to(sweep, { autoAlpha: 0.32, duration: P.turn / 2, ease: 'power1.in' }, at)
-              .to(sweep, { autoAlpha: 0, duration: P.turn / 2, ease: 'power1.out' }, at + P.turn / 2)
-              .to(backTerm, { autoAlpha: 1, yPercent: 0, duration: 0.22, stagger: 0.05, ease: 'power3.out' }, at + P.turn * 0.72);
+              .to(frontLit, { autoAlpha: 0.9, duration: P.turn * 0.4, ease: 'power1.out' }, at)
+              .to(frontLit, { autoAlpha: 0, duration: P.turn * 0.2, ease: 'power1.in' }, at + P.turn * 0.4)
+              .to(sweep, { autoAlpha: 0.24, duration: P.turn / 2, ease: 'power1.in' }, at)
+              .to(sweep, { autoAlpha: 0, duration: P.turn / 2, ease: 'power1.out' }, at + P.turn / 2);
+            latch(backTerm, at + P.turn * 0.72, at + P.turn * 0.55, { yPercent: 0 }, { yPercent: 26 });
           } else {
             tl.to(leaf, { rotationY: -96, duration: P.turn, ease: 'power2.in' }, at)
               .to(frontShade, { autoAlpha: 0.55, duration: P.turn, ease: 'power1.in' }, at)
+              .to(frontLit, { autoAlpha: 0.8, duration: P.turn * 0.5, ease: 'power1.out' }, at)
               .to(leaf, { autoAlpha: 0, duration: 0.08 }, at + P.turn - 0.08);
           }
         });
@@ -277,6 +329,8 @@ export function ActProcess({ content, locale }: Props) {
             ease: 'power2.inOut',
             immediateRender: false,
           }, P.vault)
+          // L'iris couvre tout : le carnet dessous ne se peint plus.
+          .to(underBook, { autoAlpha: 0, duration: 0.01 }, P.vault + 0.5)
           .to(workRule, { scaleY: 1, duration: 0.24 }, P.vault + 0.3)
           .to(workCopy, { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.26, ease: 'power3.out' }, P.vault + 0.34)
           .to({}, { duration: 0.01 }, P.end - 0.01);
@@ -294,6 +348,7 @@ export function ActProcess({ content, locale }: Props) {
           seam: P.end,
         });
         return () => {
+          ScrollTrigger.removeEventListener('refresh', unprime);
           unregisterQA();
         };
       });
@@ -326,11 +381,11 @@ export function ActProcess({ content, locale }: Props) {
           <NotebookFrame className={styles.entryPlate} locale={locale} marker="process" />
 
           {/* Page de gauche initiale (desktop) — la planche contact. */}
-          <div className={styles.basePage}>
+          <div className={styles.basePage} data-under-iris>
             <span className={`${styles.pageChapter} micro`} data-base-bit>05 / {process.heading}</span>
             <h2 className={styles.pageTitle} data-base-bit>{process.sheet}</h2>
             <p className={`${styles.pageNote} hand-note`} data-base-bit>{process.materialNote}</p>
-            <ol className={styles.contactStrip} aria-hidden="true">
+            <ol className={styles.contactStrip} data-contact-strip aria-hidden="true">
               {contactSheet.slice(1, 5).map((item, index) => (
                 <li data-contact-thumb key={item.id}>
                   <Media item={item} locale={locale} compact sizes="9vw" />
@@ -343,7 +398,7 @@ export function ActProcess({ content, locale }: Props) {
           <span className={styles.sweep} data-sweep aria-hidden="true" />
 
           {/* ---------- LES FEUILLETS ---------- */}
-          <div className={styles.leaves}>
+          <div className={styles.leaves} data-under-iris>
             {Array.from({ length: leafCount }, (_, k) => {
               const back = backPages[k];
               const stepIndex = k - 2;
@@ -400,6 +455,7 @@ export function ActProcess({ content, locale }: Props) {
                         <p className={`${styles.mobileOnly} ${styles.mobileNote}`}>{step.note}</p>
                       </>
                     )}
+                    <span className={styles.frontLit} data-front-lit aria-hidden="true" />
                     <span className={styles.frontShade} data-front-shade aria-hidden="true" />
                   </div>
 
@@ -412,6 +468,7 @@ export function ActProcess({ content, locale }: Props) {
                       </h3>
                       <p className={styles.backNote} data-back-term>{back.note}</p>
                       {back.hand && <p className={`${styles.backHand} hand-note`} data-back-term>{back.hand}</p>}
+                      <span className={styles.backCast} data-back-cast aria-hidden="true" />
                       <span className={styles.backShade} data-back-shade aria-hidden="true" />
                     </div>
                   )}
