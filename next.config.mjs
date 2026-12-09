@@ -4,6 +4,9 @@ const nextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   devIndicators: false,
+  // La racine du site est un segment dynamique ([locale]) : seule cette
+  // convention permet une vraie page « introuvable » pour toute URL inconnue.
+  experimental: { globalNotFound: true },
   ...(isGitHubPages ? {
     output: 'export',
     basePath: '/Portfolio-Glwadys',

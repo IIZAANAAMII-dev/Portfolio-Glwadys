@@ -1,0 +1,485 @@
+/* Page « hors cadre » : la même feuille que la quatrième de couverture,
+   vide. Aucun JS d'animation : tout est en CSS, une seule fois, au chargement. */
+
+.frame {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(0.75rem, 3vw, 2.75rem);
+  background: var(--wood-brown);
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  padding: clamp(1.5rem, 4.2vw, 3.75rem);
+  background: radial-gradient(120% 90% at 50% 40%, #fdfcfb 0%, var(--ivory) 55%, var(--paper) 135%);
+  box-shadow: inset 0 0 0 1px var(--paper-edge);
+  color: var(--ink);
+}
+
+/* Une seule langue à la fois : les deux autres sortent aussi de l'arbre
+   d'accessibilité. */
+html[data-locale='fr'] .sheet [data-l]:not([data-l='fr']),
+html[data-locale='en'] .sheet [data-l]:not([data-l='en']),
+html[data-locale='ko'] .sheet [data-l]:not([data-l='ko']) {
+  display: none;
+}
+
+/* ---------- Coin plié et repères de cadrage ---------- */
+
+.fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(2.25rem, 5vw, 4.25rem);
+  aspect-ratio: 1;
+  background: var(--wood-brown);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.mark {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0 solid rgb(var(--ink-rgb) / 0.42);
+}
+
+.markTl {
+  top: clamp(0.6rem, 1.6vw, 1.6rem);
+  left: clamp(0.6rem, 1.6vw, 1.6rem);
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.markBl {
+  bottom: clamp(0.6rem, 1.6vw, 1.6rem);
+  left: clamp(0.6rem, 1.6vw, 1.6rem);
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.markBr {
+  right: clamp(0.6rem, 1.6vw, 1.6rem);
+  bottom: clamp(0.6rem, 1.6vw, 1.6rem);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* ---------- Mise en page ----------
+   La scène prend toute la hauteur laissée par la têtière et le pied ; le
+   chiffre se règle sur elle (unités de conteneur), si bien que la feuille
+   tient toujours dans l'écran, du téléphone couché au grand moniteur. */
+
+.layout {
+  display: grid;
+  grid-template: auto minmax(13rem, 1fr) auto auto / minmax(0, 1fr);
+  min-height: 0;
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+  .layout {
+    grid-template-rows: auto minmax(6rem, 1fr) auto auto;
+  }
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gutter);
+  padding-inline-end: clamp(1.5rem, 4vw, 3rem);
+  color: rgb(var(--ink-rgb) / 0.72);
+}
+
+.stage {
+  min-height: 0;
+  margin-top: clamp(1rem, 4vh, 3rem);
+}
+
+/* --n : le corps du chiffre. Tout le reste de la scène s'en déduit. */
+.plate {
+  --n: min(38vw, 38vh);
+
+  display: grid;
+  grid-template: 'void' minmax(0, 1fr) 'mast' auto / minmax(0, 1fr);
+  height: 100%;
+}
+
+/* ---------- Titre ---------- */
+
+.masthead {
+  grid-area: mast;
+  align-self: end;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+.given {
+  position: relative;
+  z-index: 2;
+  display: block;
+  /* Comme sur la dernière page : l'italique mord sur les capitales. */
+  margin-bottom: -0.3em;
+  padding-inline-start: 0.19em;
+  font-size: calc(var(--n) * 0.24);
+  font-style: italic;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  color: var(--rich-wine);
+}
+
+.given [data-l] {
+  display: block;
+}
+
+/* Bodoni n'a pas de hangul : le coréen passe en linéale, droit, dans la même
+   hauteur de ligne que l'italique. */
+.given [lang^='ko'] {
+  font-family: var(--font-kr);
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: calc(1.16 / 0.62);
+}
+
+.numeral {
+  position: relative;
+  z-index: 1;
+  display: block;
+  /* La zone de contenu de Bodoni dépasse largement l'interligne serré : sans
+     cette coupe, elle ajoutait un défilement sur les très grands écrans. */
+  overflow: hidden;
+  font-size: var(--n);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Cadre vide ----------
+   Le viseur sans image. Sans requêtes de conteneur, il s'efface. */
+
+.void {
+  grid-area: void;
+  position: relative;
+  display: none;
+  place-self: center;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgb(var(--ink-rgb) / 0.16);
+}
+
+/* Repères de mise au point : quatre coins et, au centre, la croix du viseur. */
+.void i {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 0 solid rgb(var(--ink-rgb) / 0.55);
+}
+
+.void i:nth-child(1) {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.void i:nth-child(2) {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.void i:nth-child(3) {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.void i:nth-child(4) {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.void::before,
+.void::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: rgb(var(--ink-rgb) / 0.4);
+  transform: translate(-50%, -50%);
+}
+
+.void::before {
+  width: 0.9rem;
+  height: 1px;
+}
+
+.void::after {
+  width: 1px;
+  height: 0.9rem;
+}
+
+@supports (container-type: size) {
+  .stage {
+    container: stage / size;
+  }
+
+  /* Feuille haute : le cadre occupe le haut, le titre reste en pied. */
+  .plate {
+    --n: min(56cqi, 46cqb);
+  }
+
+  .void {
+    display: block;
+    height: min(100% - 2.5rem, 112cqi);
+  }
+
+  /* Feuille large : le cadre passe à droite du chiffre, à sa hauteur exacte,
+     posé sur la même ligne de base — un quatrième caractère, resté vide. */
+  @container stage (min-aspect-ratio: 6 / 5) {
+    .plate {
+      --n: min(40cqi, 88cqb);
+
+      grid-template: 'mast void' minmax(0, 1fr) / minmax(0, 1fr) auto;
+    }
+
+    .void {
+      place-self: end;
+      height: calc(var(--n) * 0.75);
+      margin-bottom: calc(var(--n) * 0.067);
+    }
+  }
+}
+
+/* ---------- Double filet ---------- */
+
+.rules {
+  display: grid;
+  gap: 3px;
+  margin-block: clamp(0.9rem, 2.6svh, 1.75rem) clamp(1rem, 3svh, 2.2rem);
+}
+
+.rules i {
+  display: block;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.rules i:last-child {
+  height: 1px;
+  opacity: 0.55;
+}
+
+/* ---------- Pied ---------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem var(--gutter);
+}
+
+.note {
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
+  letter-spacing: var(--tr-lead);
+  color: rgb(var(--ink-rgb) / 0.82);
+  text-wrap: balance;
+}
+
+html[data-locale='ko'] .note,
+html[data-locale='ko'] .back {
+  font-family: var(--font-kr);
+  word-break: keep-all;
+}
+
+html[data-locale='ko'] .back {
+  letter-spacing: 0.04em;
+}
+
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55em;
+  /* Cible tactile ≥ 44 px sans grossir le texte. */
+  padding-block: 0.95rem;
+  color: var(--rich-wine);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0.62rem;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
+}
+
+.backLabel,
+.backArrow {
+  display: inline-block;
+  transition: transform var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.backArrow {
+  font-family: var(--font-sans);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover::after {
+    animation: redraw var(--dur-flourish, 850ms) var(--ease-reveal) both;
+  }
+
+  .back:hover .backArrow {
+    transform: translate(0.18em, -0.18em);
+  }
+}
+
+.back:focus-visible .backArrow {
+  transform: translate(0.18em, -0.18em);
+}
+
+.back:active .backLabel {
+  transform: scale(0.97);
+}
+
+/* ---------- Entrée : l'ouverture, une fois ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: aperture var(--dur-cinematic) var(--ease-reveal) both;
+  }
+
+  .top,
+  .given,
+  .numeral,
+  .foot {
+    animation: rise var(--dur-editorial) var(--ease-reveal) both;
+  }
+
+  .numeral {
+    animation-delay: 0.22s;
+  }
+
+  .given {
+    animation-delay: 0.34s;
+  }
+
+  .top {
+    animation-delay: 0.5s;
+  }
+
+  .foot {
+    animation-delay: 0.62s;
+  }
+
+  .rules i {
+    animation: draw var(--dur-cinematic) var(--ease-reveal) 0.4s both;
+  }
+
+  /* Le viseur cherche son point : une brève recherche toutes les sept
+     secondes, puis la croix confirme, tant que la page est affichée. */
+  .void {
+    animation:
+      rise var(--dur-editorial) var(--ease-reveal) 0.7s both,
+      hunt 7s var(--ease-handoff) 2.6s infinite;
+  }
+
+  .void::before,
+  .void::after {
+    animation: lock 7s linear 2.6s infinite;
+  }
+
+  .rules i:last-child {
+    animation-delay: 0.5s;
+  }
+}
+
+@keyframes aperture {
+  from {
+    clip-path: inset(49.7% 0 49.7% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hunt {
+  0%,
+  80%,
+  100% {
+    scale: 1;
+  }
+
+  85% {
+    scale: 0.972;
+  }
+
+  90% {
+    scale: 1.014;
+  }
+
+  95% {
+    scale: 0.996;
+  }
+}
+
+@keyframes lock {
+  0%,
+  94%,
+  100% {
+    background-color: rgb(var(--ink-rgb) / 0.4);
+  }
+
+  96%,
+  99% {
+    background-color: var(--rich-wine);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes redraw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

@@ -17,6 +17,10 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+/* Hors de ces trois langues, la route n'existe pas : l'URL part directement
+   sur la page « introuvable » (global-not-found) au lieu du 404 par défaut. */
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: {
