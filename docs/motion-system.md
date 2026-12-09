@@ -53,6 +53,9 @@ coupe.
   React, pas un plugin).
 - `gsap.defaults({ overwrite: 'auto' })` est le seul défaut global : un `ease` ou une `duration`
   globale se glisserait dans les tweens scrubés qui n'en déclarent pas.
+- Chaque `SplitText.create` étale `SPLIT_KEEP_NBSP`. Sans lui, SplitText réduit les blancs avec
+  `/\s+/` et transforme les espaces insécables en espaces ordinaires : un « : » pouvait alors
+  passer seul en début de ligne.
 - Chaque acte : un `useGSAP` scopé sur sa racine, puis `gsap.matchMedia()` avec les conditions `MQ`
   (`isDesktop`, `isMobile`, `isReduced`). Un changement de breakpoint défait puis reconstruit le
   contexte. `gsapReverting()` est vrai pendant cette défaite : un `onUpdate` rejoué à ce moment ne

@@ -12,7 +12,7 @@ import {
   socialPortal,
   socialSatellites,
 } from '@/content/media';
-import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
+import { gsap, ScrollTrigger, SPLIT_KEEP_NBSP, SplitText, useGSAP } from '@/lib/gsap';
 import { MQ, SCRUB } from '@/lib/motion';
 import { emitReady, isScrollLocked, lockScroll, unlockScroll } from '@/lib/scrollControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -558,6 +558,7 @@ export function ActScrollStory({ content, locale }: Props) {
           });
           const splits = splitTargets.map((target) =>
             SplitText.create(target, {
+              ...SPLIT_KEEP_NBSP,
               type: 'lines',
               mask: 'lines',
               linesClass: LINE,

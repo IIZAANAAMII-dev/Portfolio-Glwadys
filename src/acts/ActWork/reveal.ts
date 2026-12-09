@@ -1,6 +1,6 @@
 'use client';
 
-import { gsap, SplitText } from '@/lib/gsap';
+import { gsap, SPLIT_KEEP_NBSP, SplitText } from '@/lib/gsap';
 import { DUR, EASE, STAGGER } from '@/lib/motion';
 
 /**
@@ -96,6 +96,7 @@ export function latchLines(element: HTMLElement, options: LineOptions = {}): Lat
   const latch = latchOf(() => anim);
 
   SplitText.create(element, {
+    ...SPLIT_KEEP_NBSP,
     type: 'lines',
     mask: 'lines',
     linesClass: 'wk-line',

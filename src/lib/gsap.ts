@@ -38,4 +38,15 @@ export function gsapReverting(): boolean {
   return Boolean(core.reverting?.());
 }
 
+/**
+ * À étaler dans chaque SplitText.create. Par défaut SplitText réduit les
+ * blancs avec `/\s+/`, qui avale aussi les espaces insécables (U+00A0,
+ * U+202F) : « raffinés : » pouvait alors passer à la ligne avant les
+ * deux-points. On ne réduit ici que les blancs ordinaires.
+ */
+export const SPLIT_KEEP_NBSP = {
+  reduceWhiteSpace: false,
+  prepareText: (text: string) => text.replace(/[ \t\n\r\f]+/g, ' '),
+};
+
 export { gsap, ScrollTrigger, SplitText, useGSAP };
