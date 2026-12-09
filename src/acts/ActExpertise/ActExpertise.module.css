@@ -195,19 +195,26 @@
   transition: opacity var(--dur-snap) var(--ease-move);
 }
 
-.row:hover .term,
 .row:focus-within .term {
   color: var(--oxblood);
 }
 
-.row:hover .context,
-.row:focus-within .context {
-  opacity: 0.95;
-}
-
-.row:hover::after,
 .row:focus-within::after {
   transform: scaleX(1) rotate(-0.6deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .term {
+    color: var(--oxblood);
+  }
+
+  .row:hover .context {
+    opacity: 0.95;
+  }
+
+  .row:hover::after {
+    transform: scaleX(1) rotate(-0.6deg);
+  }
 }
 
 .index {
@@ -703,5 +710,39 @@
   .row {
     height: auto;
     overflow: visible;
+  }
+}
+
+/* ── MISE AU POINT VERROUILLÉE (D1) ────────────────────────────────────────
+   La planche qui prend la place devient nette en ~1,2 s et reste ; celle qui
+   part se défocalise vite. L'état par défaut (planche 01 active) est la
+   première image du raccord : il ne dépend d'aucun script. */
+@media (prefers-reduced-motion: no-preference) {
+  .term {
+    filter: blur(9px);
+    opacity: 0.4;
+    transition:
+      filter 0.35s var(--ease-move),
+      opacity 0.35s var(--ease-move),
+      color 500ms ease;
+  }
+
+  .row[data-active='true'] .term {
+    filter: blur(0);
+    opacity: 1;
+    transition-duration: 1.2s, 0.9s, 500ms;
+    transition-timing-function: var(--ease-reveal), var(--ease-reveal), ease;
+  }
+
+  .context {
+    opacity: 0;
+    transform: translateY(0.6em);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .row[data-active='true'] .context {
+    opacity: 0.88;
+    transform: none;
+    transition: opacity 0.8s var(--ease-reveal) 0.2s, transform 0.8s var(--ease-reveal) 0.2s;
   }
 }

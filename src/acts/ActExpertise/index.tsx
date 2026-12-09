@@ -4,7 +4,7 @@ import { useRef } from 'react';
 
 import type { Content } from '@/content';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
-import { EASE, MQ, SCROLL, SCRUB, scrollLength } from '@/lib/motion';
+import { DUR, EASE, MQ, SCROLL, SCRUB, scrollLength } from '@/lib/motion';
 
 import { ExpertiseOpeningFrame } from './ExpertiseOpeningFrame';
 
@@ -66,34 +66,48 @@ export function ActExpertise({ content }: Props) {
           const count = entryEls.length;
           let shown = -1;
 
-          /* The list's actual y is the single source of truth. Numeral,
-             active marker and plate opacity are all derived from it, so the
-             chapter number can never disagree with the plate on screen,
-             whatever the scrub lag or scroll direction. */
+          /* Mesures en cache : syncChapter tourne à chaque image du scrub et ne
+             doit ni lire le layout ni écrire de style tant que la planche
+             visible ne change pas (c'étaient les tâches longues de 60–87 ms). */
+          let tops: number[] = [];
+          let plate = 1;
+          const measure = () => {
+            tops = entryEls.map((entry) => entry.offsetTop);
+            plate = Math.max(viewport.clientHeight, 1);
+          };
+          measure();
+
+          /* Le y réel de la liste est l'unique source de vérité : numéro,
+             marqueur actif et planche ne peuvent jamais diverger. */
           const syncChapter = () => {
             const y = Number(gsap.getProperty(listEl, 'y')) || 0;
-            const plate = Math.max(viewport.clientHeight, 1);
             let nearest = 0;
             let nearestDistance = Infinity;
-            entryEls.forEach((entry, index) => {
-              const distance = Math.abs(entry.offsetTop + y) / plate;
+            for (let index = 0; index < count; index += 1) {
+              const distance = Math.abs((tops[index] ?? 0) + y) / plate;
               if (distance < nearestDistance) {
                 nearestDistance = distance;
                 nearest = index;
               }
-              // Physical page mask handles passage. Do not independently
-              // fade actual words: 06 / Digital Marketing was nearly invisible
-              // in the REAL 390px screenshot despite sitting inside the
-              // viewport. One moving typographic plate stays ink-dark.
-              entry.style.opacity = '1';
-            });
+            }
             if (nearest === shown) return;
+            const first = shown === -1;
             shown = nearest;
             entryEls.forEach((entry, index) => {
               if (index === nearest) entry.dataset.active = 'true';
               else delete entry.dataset.active;
             });
-            if (liveNumber) liveNumber.textContent = String(nearest + 1).padStart(2, '0');
+            if (liveNumber) {
+              liveNumber.textContent = String(nearest + 1).padStart(2, '0');
+              // Le numéro se pose en fondu court, une fois : pas de swap sec.
+              if (!first) {
+                gsap.fromTo(
+                  liveNumber,
+                  { opacity: 0, yPercent: 4 },
+                  { opacity: 1, yPercent: 0, duration: DUR.editorial, ease: EASE.reveal, overwrite: true },
+                );
+              }
+            }
           };
 
           // Handoff geometry mirrors ActContact's manifesto page exactly:
@@ -121,7 +135,7 @@ export function ActExpertise({ content }: Props) {
               scrub: SCRUB.narrative,
               anticipatePin: 1,
               invalidateOnRefresh: true,
-              onRefresh: syncChapter,
+              onRefresh: () => { measure(); syncChapter(); },
             },
           });
 
@@ -163,8 +177,8 @@ export function ActExpertise({ content }: Props) {
             .set({}, {}, 1);
 
           return () => {
+            gsap.set(liveNumber ?? [], { clearProps: 'opacity,transform' });
             entryEls.forEach((entry, index) => {
-              entry.style.opacity = '';
               if (index === 0) entry.dataset.active = 'true';
               else delete entry.dataset.active;
             });

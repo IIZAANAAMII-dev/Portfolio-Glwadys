@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import type { Content } from '@/content';
 import type { Locale } from '@/content/locales';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
-import { EASE, MQ, SCROLL, SCRUB, scrollLength } from '@/lib/motion';
+import { DUR, EASE, MQ, SCROLL, SCRUB, scrollLength } from '@/lib/motion';
 import { ExpertiseOpeningFrame } from '@/acts/ActExpertise/ExpertiseOpeningFrame';
 import expertiseStyles from '@/acts/ActExpertise/ActExpertise.module.css';
 
@@ -58,134 +58,137 @@ export function ActJourney({ content, locale }: Props) {
           });
 
           const entries = q<HTMLElement>('[data-journey-entry]');
-          const chapters = q<HTMLElement>('[data-journey-chapter]');
+          const chapters = q<HTMLButtonElement>('[data-journey-chapter]');
           const mobileNow = q<HTMLElement>('[data-journey-now]');
           const media = q<HTMLElement>('[data-journey-media]');
+          const shifts = q<HTMLElement>('[data-journey-shift]');
           const progressBar = q<HTMLElement>('[data-journey-progress]')[0];
           const counter = q<HTMLElement>('[data-journey-counter]')[0];
           const handoff = q<HTMLElement>('[data-journey-handoff]')[0];
           if (!progressBar || !counter || !handoff || entries.length === 0) return;
 
+          const last = entries.length - 1;
+          // Part de la timeline qui appartient au rail ; le reste est le raccord.
+          const RAIL = 0.82;
           const driver = { value: 0 };
           let activeIndex = -1;
+
+          // Mesures mises en cache : aucune lecture de layout dans le scrub.
+          let offsets: number[] = [];
+          let railStart = 0;
+          let railTravel = 1;
+          let trackX = 0;
+          const measure = () => {
+            offsets = entries.map((entry) => entry.offsetLeft);
+            railStart = offsets[0] ?? 0;
+            railTravel = Math.max(1, (offsets[last] ?? 0) - railStart);
+            trackX = window.innerWidth * 0.28;
+          };
+
+          const setActive = (nextActive: number) => {
+            if (activeIndex === nextActive) return;
+            activeIndex = nextActive;
+            // Compteur à rouleau : un seul tween court, jamais de texte réécrit.
+            gsap.to(counter, {
+              yPercent: -(nextActive / entries.length) * 100,
+              duration: DUR.editorial,
+              ease: EASE.reveal,
+              overwrite: true,
+            });
+            chapters.forEach((chapter, index) => {
+              const on = index === nextActive;
+              chapter.tabIndex = on ? 0 : -1;
+              if (on) {
+                chapter.dataset.active = 'true';
+                chapter.setAttribute('aria-current', 'step');
+              } else {
+                delete chapter.dataset.active;
+                chapter.removeAttribute('aria-current');
+              }
+            });
+            mobileNow.forEach((node, index) => {
+              if (index === nextActive) node.setAttribute('data-active', 'true');
+              else node.removeAttribute('data-active');
+            });
+            entries.forEach((entry, index) => {
+              if (index === nextActive) entry.dataset.active = 'true';
+              else delete entry.dataset.active;
+            });
+          };
+
           const updateFocus = () => {
-            // Desktop remains the author's cinematic horizontal contact-sheet
-            // travel. Mobile is deliberately a different director: one
-            // full-page photograph per chapter, cross-dissolving on scroll.
-            // A vertical rail showed two cut-off years and too much dead space.
+            gsap.set(progressBar, { scaleY: driver.value });
             if (!isDesktop) {
-              const frame = driver.value * (entries.length - 1);
-              const nextActive = Math.min(entries.length - 1, Math.max(0, Math.round(frame)));
+              // Mobile : une page photographique par chapitre, balayée par un
+              // clip-path. 40 % de lecture, 20 % de balayage, 40 % de lecture.
+              const frame = driver.value * last;
+              const nextActive = Math.min(last, Math.max(0, Math.round(frame)));
               gsap.set(trackEl, { x: 0, y: 0 });
               const outgoing = Math.floor(frame);
-              const incoming = Math.min(entries.length - 1, outgoing + 1);
-              // Long readable holds, short editorial transitions:
-              // 40% of each beat is fully readable, 20% is the paper
-              // reveal, and 40% holds the next finished composition.
-              const local = frame - outgoing;
-              const wipe = Math.max(0, Math.min(1, (local - 0.4) / 0.2));
+              const incoming = Math.min(last, outgoing + 1);
+              const wipe = Math.max(0, Math.min(1, (frame - outgoing - 0.4) / 0.2));
               entries.forEach((entry, index) => {
-                // Real editorial page wipe, NOT two translucent cards
-                // stacked on one another. The old photo always fills the
-                // image while the new shot is physically revealed across it.
                 const isOutgoing = index === outgoing;
                 const isIncoming = incoming !== outgoing && index === incoming;
-                const onScreen = isOutgoing || isIncoming;
                 gsap.set(entry, {
                   x: 0,
                   yPercent: 0,
                   scale: 1,
-                  autoAlpha: onScreen ? 1 : 0,
+                  autoAlpha: isOutgoing || isIncoming ? 1 : 0,
                   clipPath: isIncoming
-                    ? 'inset(0 ' + ((1 - wipe) * 100).toFixed(2) + '% 0 0)'
+                    ? `inset(0 ${((1 - wipe) * 100).toFixed(2)}% 0 0)`
                     : isOutgoing ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
                   pointerEvents: index === nextActive ? 'auto' : 'none',
                   zIndex: isIncoming ? 2 : isOutgoing ? 1 : 0,
                 });
-                if (nextActive === index) entry.dataset.active = 'true';
-                else delete entry.dataset.active;
-                // Letterforms dissolve before the photographic wipe.
-                // Never splice two half-readable words during a cross-frame.
-                const ink = entry.querySelectorAll<HTMLElement>('[data-journey-ink]');
+                // Les lettres se dissolvent avant le balayage : jamais deux mots
+                // à moitié lisibles l'un sur l'autre.
                 const inkAlpha = isOutgoing
                   ? Math.max(0, 1 - wipe / 0.2)
                   : isIncoming ? Math.max(0, (wipe - 0.8) / 0.2) : 0;
-                gsap.set(ink, { autoAlpha: inkAlpha });
+                gsap.set(entry.querySelectorAll<HTMLElement>('[data-journey-ink]'), { autoAlpha: inkAlpha });
                 const mediaEl = media[index];
                 if (mediaEl) gsap.set(mediaEl, { scale: 1, y: 0 });
               });
-              gsap.set(progressBar, { scaleY: driver.value });
-              if (activeIndex !== nextActive) {
-                activeIndex = nextActive;
-                counter.textContent = String(nextActive + 1).padStart(2, '0') + ' / ' + String(entries.length).padStart(2, '0');
-                chapters.forEach((chapter, index) => {
-                  if (index === nextActive) {
-                    chapter.dataset.active = 'true';
-                    chapter.setAttribute('aria-current', 'step');
-                  mobileNow[index]?.setAttribute('data-active', 'true');
-                  } else {
-                    delete chapter.dataset.active;
-                    chapter.removeAttribute('aria-current');
-                  mobileNow[index]?.removeAttribute('data-active');
-                  }
-                });
-              }
+              setActive(nextActive);
               return;
             }
-            const offsets = entries.map((entry) => entry.offsetLeft);
-            const first = offsets[0]!;
-            const position = first + driver.value * (offsets[offsets.length - 1]! - first);
-            const nextActive = offsets.reduce((closest, offset, index) =>
-              Math.abs(offset - position) < Math.abs(offsets[closest]! - position) ? index : closest, 0);
-            // Le compteur désigne la carte réellement sous la tête de lecture.
-            gsap.set(trackEl, isDesktop
-              ? { x: window.innerWidth * 0.28 - position, y: 0 }
-              : { x: 0, y: -position });
+
+            if (offsets.length === 0) measure();
+            const position = railStart + driver.value * railTravel;
+            let nextActive = 0;
+            let nearest = Infinity;
+            offsets.forEach((offset, index) => {
+              const distance = Math.abs(offset - position);
+              if (distance < nearest) { nearest = distance; nextActive = index; }
+            });
+            gsap.set(trackEl, { x: trackX - position, y: 0 });
 
             entries.forEach((entry, index) => {
+              const offset = offsets[index]!;
               const spacing = Math.max(1, offsets[index + 1] !== undefined
-                ? offsets[index + 1]! - offsets[index]!
-                : offsets[index]! - offsets[index - 1]!);
-              const focus = Math.max(0, 1 - Math.abs(offsets[index]! - position) / spacing);
+                ? offsets[index + 1]! - offset
+                : offset - offsets[index - 1]!);
+              const delta = (offset - position) / spacing;
+              const focus = Math.max(0, 1 - Math.abs(delta));
               gsap.set(entry, {
                 scale: 0.94 + focus * 0.06,
                 autoAlpha: 0.8 + focus * 0.2,
                 y: (1 - focus) * 12,
               });
-              if (nextActive === index) entry.dataset.active = 'true';
-              else delete entry.dataset.active;
-
               const mediaEl = media[index];
-              if (mediaEl) {
-                gsap.set(mediaEl, { scale: 0.94 + focus * 0.06, y: (1 - focus) * 16 });
-              }
+              if (mediaEl) gsap.set(mediaEl, { scale: 0.94 + focus * 0.06, y: (1 - focus) * 16 });
+              // Parallaxe interne : la photo glisse dans son cadre.
+              const shift = shifts[index];
+              if (shift) gsap.set(shift, { xPercent: Math.max(-1, Math.min(1, delta)) * -5 });
             });
-
-            gsap.set(progressBar, { scaleY: driver.value });
-            if (activeIndex !== nextActive) {
-              activeIndex = nextActive;
-              counter.textContent = `${String(nextActive + 1).padStart(2, '0')} / ${String(entries.length).padStart(2, '0')}`;
-              chapters.forEach((chapter, index) => {
-                if (index === nextActive) {
-                  chapter.dataset.active = 'true';
-                  chapter.setAttribute('aria-current', 'step');
-                  mobileNow[index]?.setAttribute('data-active', 'true');
-                } else {
-                  delete chapter.dataset.active;
-                  chapter.removeAttribute('aria-current');
-                  mobileNow[index]?.removeAttribute('data-active');
-                }
-              });
-            }
+            setActive(nextActive);
           };
 
           gsap.set(progressBar, { scaleY: 0, transformOrigin: 'center top' });
           gsap.set(handoff, { autoAlpha: 1, clipPath: 'inset(0 100% 0 0)' });
-          // La timeline entre depuis la droite, comme une continuité du mouvement
-          // des folios qui sortent à droite dans le pont précédent.
           gsap.set(trackEl, { x: 0, y: 0 });
-          // The page is already typeset behind its reveal mask. This keeps the
-          // handoff readable even when someone scrolls through it quickly.
+          measure();
           updateFocus();
 
           const tl = gsap.timeline({
@@ -198,7 +201,7 @@ export function ActJourney({ content, locale }: Props) {
               scrub: SCRUB.rail,
               anticipatePin: 1,
               invalidateOnRefresh: true,
-              onRefresh: updateFocus,
+              onRefresh: () => { measure(); updateFocus(); },
               onToggle: ({ isActive }) => {
                 trackEl.style.willChange = isActive ? 'transform' : '';
               },
@@ -206,20 +209,175 @@ export function ActJourney({ content, locale }: Props) {
           });
 
           tl
-            .to(driver, { value: 1, duration: 0.82, onUpdate: updateFocus }, 0)
-            .to(handoff, { clipPath: 'inset(0 0% 0 0)', duration: 0.18 }, 0.82)
-            .to(
-              q<HTMLElement>('[data-journey-chrome]'),
-              { autoAlpha: 0, y: -8, duration: 0.12 },
-              0.82,
-            );
+            .to(driver, { value: 1, duration: RAIL, onUpdate: updateFocus }, 0)
+            .to(handoff, { clipPath: 'inset(0 0% 0 0)', duration: 1 - RAIL }, RAIL);
+
+          // ── Navigation réelle : index, clavier, glisser ───────────────────
+          const st = tl.scrollTrigger;
+          const cleanups: Array<() => void> = [];
+          if (isDesktop && st) {
+            const chapterScroll = (index: number) =>
+              st.start + (index / last) * RAIL * (st.end - st.start);
+            const proxy = { y: 0 };
+            let glide: gsap.core.Tween | null = null;
+            const stopGlide = () => { glide?.kill(); glide = null; };
+            const glideTo = (y: number, duration: number) => {
+              stopGlide();
+              proxy.y = window.scrollY;
+              glide = gsap.to(proxy, {
+                y,
+                duration,
+                ease: 'power3.inOut',
+                overwrite: true,
+                onUpdate: () => window.scrollTo(0, proxy.y),
+              });
+            };
+            const goTo = (index: number) => {
+              const target = chapterScroll(Math.max(0, Math.min(last, index)));
+              const distance = Math.abs(target - window.scrollY) / window.innerHeight;
+              glideTo(target, Math.min(1.6, 0.55 + distance * 0.35));
+            };
+
+            // Une saisie de l'utilisateur coupe toujours la glissade en cours.
+            const interrupt = () => stopGlide();
+            window.addEventListener('wheel', interrupt, { passive: true });
+            window.addEventListener('touchstart', interrupt, { passive: true });
+            cleanups.push(() => {
+              window.removeEventListener('wheel', interrupt);
+              window.removeEventListener('touchstart', interrupt);
+              stopGlide();
+            });
+
+            chapters.forEach((chapter, index) => {
+              const onClick = () => goTo(index);
+              const onKey = (event: KeyboardEvent) => {
+                let next = -1;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = Math.min(last, index + 1);
+                else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = Math.max(0, index - 1);
+                else if (event.key === 'Home') next = 0;
+                else if (event.key === 'End') next = last;
+                if (next < 0) return;
+                event.preventDefault();
+                chapters[next]?.focus({ preventScroll: true });
+                goTo(next);
+              };
+              chapter.addEventListener('click', onClick);
+              chapter.addEventListener('keydown', onKey);
+              cleanups.push(() => {
+                chapter.removeEventListener('click', onClick);
+                chapter.removeEventListener('keydown', onKey);
+              });
+            });
+
+            // Glisser : la souris tire le rail, le scroll reste l'unique source.
+            if (window.matchMedia('(pointer: fine)').matches) {
+              const frames = Array.from(stageEl.querySelectorAll<HTMLElement>('[data-journey-media] [data-cursor]'));
+              frames.forEach((frame) => frame.setAttribute('data-cursor', 'drag'));
+              stageEl.setAttribute('data-cursor', 'drag');
+              cleanups.push(() => {
+                frames.forEach((frame) => frame.setAttribute('data-cursor', 'view'));
+                stageEl.removeAttribute('data-cursor');
+              });
+
+              const THRESHOLD = 6;
+              let pointerId = -1;
+              let startX = 0;
+              let startScroll = 0;
+              let dragging = false;
+              let moved = false;
+              let lastX = 0;
+              let lastT = 0;
+              let velocity = 0; // px écran / ms
+              const perPx = () => (RAIL * (st.end - st.start)) / railTravel;
+              const lo = () => st.start;
+              const hi = () => st.start + RAIL * (st.end - st.start);
+
+              const onDown = (event: PointerEvent) => {
+                if (event.pointerType === 'touch' || event.button !== 0) return;
+                if ((event.target as Element).closest('[data-journey-guide]')) return;
+                if (!st.isActive) return;
+                stopGlide();
+                pointerId = event.pointerId;
+                startX = lastX = event.clientX;
+                startScroll = window.scrollY;
+                lastT = event.timeStamp;
+                velocity = 0;
+                dragging = false;
+                moved = false;
+              };
+              const onMove = (event: PointerEvent) => {
+                if (event.pointerId !== pointerId) return;
+                const dx = event.clientX - startX;
+                if (!dragging) {
+                  if (Math.abs(dx) < THRESHOLD) return;
+                  dragging = true;
+                  moved = true;
+                  stageEl.setPointerCapture(pointerId);
+                  stageEl.dataset.journeyDragging = 'true';
+                  window.getSelection()?.removeAllRanges();
+                }
+                const dt = Math.max(1, event.timeStamp - lastT);
+                velocity = velocity * 0.6 + ((event.clientX - lastX) / dt) * 0.4;
+                lastX = event.clientX;
+                lastT = event.timeStamp;
+                window.scrollTo(0, Math.max(lo(), Math.min(hi(), startScroll - dx * perPx())));
+              };
+              const onUp = (event: PointerEvent) => {
+                if (event.pointerId !== pointerId) return;
+                pointerId = -1;
+                if (!dragging) return;
+                dragging = false;
+                delete stageEl.dataset.journeyDragging;
+                if (stageEl.hasPointerCapture(event.pointerId)) stageEl.releasePointerCapture(event.pointerId);
+                // Lancer puis aimanter sur le chapitre le plus proche.
+                const thrown = window.scrollY - velocity * 220 * perPx();
+                const ratio = Math.max(0, Math.min(1, (thrown - lo()) / (hi() - lo())));
+                goTo(Math.round(ratio * last));
+              };
+              // Un glissé n'est jamais un clic (liens, images, boutons).
+              const onClickCapture = (event: MouseEvent) => {
+                if (!moved) return;
+                moved = false;
+                event.preventDefault();
+                event.stopPropagation();
+              };
+              const onDragStart = (event: Event) => event.preventDefault();
+
+              stageEl.addEventListener('pointerdown', onDown);
+              stageEl.addEventListener('pointermove', onMove);
+              stageEl.addEventListener('pointerup', onUp);
+              stageEl.addEventListener('pointercancel', onUp);
+              stageEl.addEventListener('click', onClickCapture, true);
+              stageEl.addEventListener('dragstart', onDragStart);
+              cleanups.push(() => {
+                stageEl.removeEventListener('pointerdown', onDown);
+                stageEl.removeEventListener('pointermove', onMove);
+                stageEl.removeEventListener('pointerup', onUp);
+                stageEl.removeEventListener('pointercancel', onUp);
+                stageEl.removeEventListener('click', onClickCapture, true);
+                stageEl.removeEventListener('dragstart', onDragStart);
+                delete stageEl.dataset.journeyDragging;
+              });
+            }
+          }
 
           return () => {
+            cleanups.forEach((fn) => fn());
             trackEl.style.willChange = '';
-            entries.forEach((entry) => delete entry.dataset.active);
-            chapters.forEach((chapter) => {
-              chapter.removeAttribute('aria-current');
-              delete chapter.dataset.active;
+            gsap.set(counter, { clearProps: 'transform' });
+            entries.forEach((entry, index) => {
+              if (index === 0) entry.dataset.active = 'true';
+              else delete entry.dataset.active;
+            });
+            chapters.forEach((chapter, index) => {
+              chapter.tabIndex = index === 0 ? 0 : -1;
+              if (index === 0) {
+                chapter.dataset.active = 'true';
+                chapter.setAttribute('aria-current', 'step');
+              } else {
+                delete chapter.dataset.active;
+                chapter.removeAttribute('aria-current');
+              }
             });
             mobileNow.forEach((node) => node.removeAttribute('data-active'));
           };
@@ -232,7 +390,7 @@ export function ActJourney({ content, locale }: Props) {
 
   return (
     <section ref={root} className={`act surface-ink ${styles.act}`} aria-labelledby="journey-title">
-      <div ref={stage} className={styles.stage} data-cursor="drag">
+      <div ref={stage} className={styles.stage}>
         <JourneyOpeningFrame content={content} locale={locale} trackRef={track} />
         <div className={[styles.handoff, 'surface-paper'].join(' ')} data-journey-handoff aria-hidden="true">
           {/* Same DOM and styling as the first image of Expertise.
