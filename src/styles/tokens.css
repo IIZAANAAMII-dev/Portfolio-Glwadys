@@ -130,6 +130,22 @@
   --ease-move: cubic-bezier(0.215, 0.61, 0.355, 1); /* ≈ power3.out */
   --ease-handoff: cubic-bezier(0.65, 0, 0.35, 1); /* ≈ power2.inOut */
 
+  /* Grammaire de survol : deux vitesses, jamais une troisième.
+     `ack` accuse réception (couleur, opacité, voisins qui s'effacent) ;
+     `flourish` porte le geste (zoom contenu, remplissage, roulement de libellé).
+     `press` est le pic d'un appui : il doit être fini avant que le doigt se lève. */
+  --dur-ack: 180ms;
+  --dur-flourish: 850ms;
+  --dur-press: 140ms;
+  --ease-ui: cubic-bezier(0.25, 1, 0.5, 1); /* ≈ quart.out */
+
+  /* ---------- FOCUS ----------
+     `currentColor` : l'anneau prend l'encre de la surface, donc lisible sur
+     ivoire comme sur encre sans connaître l'acte. */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --focus-color: currentColor;
+
   /* ---------- MATIÈRE ---------- */
   --grain-opacity: 0.048;
   --paper-shadow: 0 1.4rem 4.5rem rgb(var(--wood-rgb) / 0.2),
@@ -144,6 +160,16 @@
   --phone-radius: 0px;
   --phone-screen-radius: max(0px, calc(var(--phone-radius) - var(--phone-bezel)));
   --phone-island: 0px;
+}
+
+/* Plancher typographique mobile : rien de lisible sous 12 px. Le corps monte
+   d'un pixel et l'interlettrage se resserre d'autant, si bien qu'un libellé
+   garde sa longueur au pixel près — aucune composition ne se recale. */
+@media (max-width: 1023px) {
+  :root {
+    --t-micro: 0.75rem;
+    --tr-micro: 0.115em;
+  }
 }
 
 /* Actes clairs : on ne réécrit que deux variables, tout en hérite. */

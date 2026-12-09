@@ -29,31 +29,67 @@
 }
 
 .navItems {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
+/* Pastille active : une seule, déplacée par GSAP depuis les rectangles mesurés. */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: rgb(var(--oxblood-rgb) / 0.68);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .storyState {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  width: 12rem;
-  gap: 0.22rem 0.65rem;
-  padding: 0.2rem 0.8rem;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 0.7rem;
+  row-gap: 0.28rem;
+  padding: 0.2rem 0.9rem;
   border-left: 1px solid rgb(var(--paper-rgb) / 0.16);
   color: rgb(var(--paper-rgb) / 0.58);
 }
 
 .storyIndex {
+  display: inline-flex;
+  gap: 0.4em;
   color: var(--champagne);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.digits {
+  display: inline-grid;
+  grid-auto-flow: column;
+}
+
+.digits > span {
+  grid-area: auto;
+}
+
+.storyTotal {
+  color: rgb(var(--champagne-rgb) / 0.62);
 }
 
 .storyLabel {
-  overflow: hidden;
+  display: grid;
   color: var(--paper);
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Invisibles, mais dans le flux : la colonne prend la largeur du plus long libellé. */
+.sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  height: 0;
 }
 
 .progressTrack {
@@ -94,6 +130,7 @@
 
 .item {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -102,39 +139,55 @@
   padding: 0.5rem 0.85rem;
   border-radius: 999px;
   white-space: nowrap;
-  transition: color var(--dur-snap) var(--ease-move);
+  color: rgb(var(--paper-rgb) / 0.62);
+  transition:
+    color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+    opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+    transform var(--dur-press, 140ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.num {
+  display: none;
 }
 
 .label {
   display: inline-block;
   overflow: hidden;
-  max-width: 12ch;
+  max-width: 14ch;
   transition:
     max-width var(--dur-base) var(--ease-handoff),
     opacity var(--dur-snap) var(--ease-move);
-}
-
-.item:hover,
-.item:focus-visible {
-  color: var(--paper);
 }
 
 .item[aria-current='true'] {
   color: var(--paper);
 }
 
-/* Pastille d'état actif : discrète, une seule à la fois. */
-.item[aria-current='true']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: rgb(var(--oxblood-rgb) / 0.68);
-  z-index: -1;
+/* Appui : répond dans la même image, pic en 140 ms, relâche en douceur. */
+.item:active,
+.lang:active,
+.languageToggle:active {
+  transform: scale(0.94);
 }
 
-.item:not([aria-current='true']) {
-  color: rgb(var(--paper-rgb) / 0.62);
+.item:focus-visible,
+.lang:focus-visible,
+.languageToggle:focus-visible {
+  color: var(--paper);
+  outline-offset: -3px;
+}
+
+/* Survol : l'item gagne l'encre pleine, ses voisins s'effacent. */
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    color: var(--paper);
+  }
+  .navItems:has(.item:hover) .item:not(:hover) {
+    opacity: 0.5;
+  }
+  .langs:has(.lang:hover) .lang:not(:hover) {
+    opacity: 0.5;
+  }
 }
 
 .divider {
@@ -162,13 +215,20 @@
   padding: 0.5rem 0.5rem;
   border-radius: 999px;
   color: rgb(var(--paper-rgb) / 0.5);
-  transition: color var(--dur-snap) var(--ease-move);
+  transition:
+    color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+    opacity var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+    transform var(--dur-press, 140ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
 }
 
-.lang[aria-current='true'],
-.lang:hover,
-.lang:focus-visible {
+.lang[aria-current='true'] {
   color: var(--paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lang:hover {
+    color: var(--paper);
+  }
 }
 
 .contactCta {
@@ -179,6 +239,29 @@
   gap: 3rem;
   padding-inline: 1rem;
   color: var(--paper);
+}
+
+.contactCta {
+  border-radius: 999px;
+  transition: transform var(--dur-press, 140ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.contactCta > span:last-child {
+  transition: transform var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.contactCta:active {
+  transform: scale(0.97);
+}
+
+.contactCta:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contactCta:hover > span:last-child {
+    transform: translate(2px, -2px);
+  }
 }
 
 .nav[data-contact='true'] {
@@ -199,47 +282,81 @@
 }
 
 @media (max-width: 1023px) {
+  /* Capsule adaptative : seul l'acte courant déroule son libellé, les autres
+     se réduisent à leur numéro. Cinq libellés en 12 px ne tiennent pas dans
+     320 px ; ainsi tout reste lisible, sans bouton flottant sur le contenu. */
   .nav {
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    width: calc(100vw - 1.5rem);
-    max-width: 31rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    width: calc(100vw - 1rem);
+    max-width: 26rem;
     gap: 0;
-    padding: 0.35rem;
-    font-size: 0.64rem;
-    letter-spacing: 0.065em;
+    padding: 0.25rem;
+    font-size: var(--t-micro);
+    letter-spacing: 0.04em;
     background: rgb(var(--wood-rgb) / 0.96);
+    backdrop-filter: none;
   }
   .navItems {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     gap: 0;
   }
+  .pill {
+    display: none;
+  }
   .item {
+    flex: 0 0 44px;
     min-width: 44px;
-    padding: 0.5rem 0.2rem;
+    padding: 0.5rem 0;
+    transition:
+      flex-grow var(--dur-flourish, 850ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+      background-color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+      color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+      transform var(--dur-press, 140ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+  .item[aria-current='true'] {
+    flex: 1 1 44px;
+    padding-inline: 0.6rem;
+    background: rgb(var(--oxblood-rgb) / 0.68);
+  }
+  .num {
+    display: inline;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .item[aria-current='true'] .num {
+    display: none;
+  }
+  /* Libellé conservé pour les lecteurs d'écran quand il n'est pas affiché. */
+  .item:not([aria-current='true']) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    max-width: none;
+    clip-path: inset(50%);
   }
   .divider {
     display: none;
   }
   .languageToggle {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 0.5rem);
     display: flex;
+    flex: 0 0 44px;
     align-items: center;
     justify-content: center;
-    gap: 0.3rem;
-    width: 52px;
+    min-width: 44px;
     min-height: 44px;
-    border: 1px solid rgb(var(--paper-rgb) / 0.22);
+    margin-left: 0.25rem;
     border-radius: 999px;
-    background: var(--wood-brown);
     color: var(--ivory);
+    background: rgb(var(--paper-rgb) / 0.1);
+    transition: transform var(--dur-press, 140ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1)),
+      background-color var(--dur-ack, 180ms) var(--ease-ui, cubic-bezier(0.25, 1, 0.5, 1));
+  }
+  .nav[data-lang-open='true'] .languageToggle {
+    background: rgb(var(--paper-rgb) / 0.22);
   }
   .langs {
     position: absolute;
-    right: 60px;
+    right: 0;
     bottom: calc(100% + 0.5rem);
     display: none;
     padding-inline: 0.25rem;
@@ -254,29 +371,22 @@
     min-width: 0;
   }
   .nav[data-contact='true'] .navItems {
-    display: grid;
+    display: flex;
   }
   .nav[data-contact='true'] .contactCta {
     display: none;
+  }
+  .nav[data-contact='true'] .languageToggle {
+    display: flex;
   }
 }
 
 @media (max-width: 359px) {
   .nav {
-    letter-spacing: 0.025em;
-    font-size: 0.61rem;
+    letter-spacing: 0;
   }
-
-  .item {
-    padding-inline: 0.1rem;
-  }
-
-  .divider {
-    margin-inline: 0.12rem;
-  }
-
-  .lang {
-    padding-inline: 0.3rem;
+  .item[aria-current='true'] {
+    padding-inline: 0.2rem;
   }
 }
 

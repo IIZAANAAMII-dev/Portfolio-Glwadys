@@ -18,6 +18,25 @@ html {
      ensemble se combattent. */
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Le film est sombre : barres de défilement, contrôles natifs et fond du
+     canevas suivent, et les navigateurs qui « forcent » un mode sombre
+     n'inversent plus les actes clairs. */
+  color-scheme: dark;
+  /* Barre fine, aux couleurs du papier sur le bois. */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--paper-rgb) / 0.34) var(--wood-brown);
+  /* Chaque élément tactile a son propre état pressé : pas de voile natif. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Pointeur fin seulement : pas d'élastique révélant le fond du canevas quand
+   le scroll est verrouillé (intro, zoom). Au doigt, le rebond et le
+   pull-to-refresh restent ceux du système. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
 }
 
 body {
@@ -30,7 +49,14 @@ body {
   /* macOS rend le texte plus gras que prévu. Une seule fois, sur la racine. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-synthesis-weight: none;
+  /* Aucun faux gras, aucune fausse italique : les vraies coupes sont servies
+     (Bodoni romain + italique, Inter Tight 400–700) et un hangeul penché par
+     le navigateur n'est pas une italique. */
+  font-synthesis: none;
+  /* Crénage et corps optique explicites : un Didone sans ses paires crénées
+     ni sa coupe d'affiche se lit comme un défaut, quel que soit le moteur. */
+  font-kerning: normal;
+  font-optical-sizing: auto;
   overflow-x: clip;
 }
 
@@ -61,22 +87,42 @@ a {
   text-decoration: none;
 }
 
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html[data-custom-cursor='true'],
-  html[data-custom-cursor='true'] * {
-    cursor: none !important;
-  }
+/* Pas de délai de double-tap sur ce qui se touche. */
+a,
+button,
+summary,
+label,
+[role='button'],
+[tabindex]:not([tabindex='-1']) {
+  touch-action: manipulation;
 }
 
+/* Vin + ivoire : 5,6:1, et lisible sur encre comme sur papier puisque la
+   sélection apporte son propre fond. */
 ::selection {
   background: var(--rich-wine);
   color: var(--ivory);
+  text-shadow: none;
 }
 
 :focus-visible {
   /* Visible sur ivoire comme sur encre : on utilise la couleur de surface. */
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+/* Contrastes forcés : l'anneau reprend la couleur système de sélection. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Le point d'insertion porte l'accent de la surface, pas le bleu système. */
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--accent-text);
 }
 
 /* ---------- PRIMITIVES TYPOGRAPHIQUES ---------- */
@@ -224,7 +270,12 @@ a {
 
 body[data-locale='ko'] {
   --font-sans: var(--font-kr);
+  /* Le coréen se coupe aux espaces, jamais au milieu d'un mot ; la
+     ponctuation ne part pas seule en début de ligne. Un mot plus long que sa
+     colonne garde une issue de secours plutôt que de déborder. */
   word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: break-word;
 }
 
 /* Une destination native doit rester lisible après un saut clavier. */
@@ -256,9 +307,15 @@ body[data-locale='ko'] {
 
 .act-pin {
   position: relative;
+  /* `flow-root` garde le contexte de formatage qu'offrait `hidden`. */
+  display: flow-root;
   height: 100vh;
   height: 100svh;
+  /* `clip` et non `hidden` : même découpe, mais ni conteneur de scroll (un
+     focus ou une ancre ne peut plus décaler la scène) ni aplatissement des
+     descendants en `preserve-3d`. */
   overflow: hidden;
+  overflow: clip;
 }
 
 /* ---------- FILET ---------- */
@@ -318,11 +375,16 @@ html[data-scroll-locked='true'] body {
   html[data-scroll-locked='true'] body {
     overflow: visible;
   }
+  /* Les états changent toujours, mais d'un coup : ni durée ni délai, sinon un
+     état retardé (visibilité, cascade) resterait suspendu. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

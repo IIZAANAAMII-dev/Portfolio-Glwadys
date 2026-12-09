@@ -61,7 +61,6 @@ export function Media({
         className={classes}
         data-tone={item.tone}
         data-media={item.id}
-        data-cursor="view"
         style={frameStyle}
       >
         <Image

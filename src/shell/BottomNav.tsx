@@ -8,6 +8,8 @@ import { gsap, useGSAP } from '@/lib/gsap';
 import { EASE, MQ, SCRUB } from '@/lib/motion';
 import { SHELL_EVENTS, unlockScroll } from '@/lib/scrollControl';
 
+import { RollText } from './RollText';
+
 import styles from './BottomNav.module.css';
 
 interface Props {
@@ -30,6 +32,8 @@ export function BottomNav({ content, locale }: Props) {
   const root = useRef<HTMLElement>(null);
   const languageButton = useRef<HTMLButtonElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
+  const items = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState<NavKey>('home');
   const [activeAct, setActiveAct] = useState(0);
@@ -75,6 +79,53 @@ export function BottomNav({ content, locale }: Props) {
     },
     { scope: root },
   );
+
+  /*
+   * La pastille active glisse d'un item à l'autre (≈0,5 s expo.out) depuis les
+   * rectangles mesurés. Elle se recale sans animation au redimensionnement,
+   * au changement de langue et quand les polices sont prêtes.
+   */
+  useEffect(() => {
+    const track = items.current;
+    const pillEl = pill.current;
+    if (!track || !pillEl) return;
+    let placed = false;
+    let tween: gsap.core.Tween | null = null;
+
+    const place = (animate: boolean) => {
+      const target = track.querySelector<HTMLElement>('a[aria-current="true"]');
+      if (!target || target.offsetWidth === 0) return;
+      const vars = { x: target.offsetLeft, width: target.offsetWidth };
+      tween?.kill();
+      if (!animate || !placed || window.matchMedia(MQ.reduced).matches) {
+        gsap.set(pillEl, { ...vars, opacity: 1 });
+      } else {
+        tween = gsap.to(pillEl, { ...vars, duration: 0.5, ease: 'expo.out', overwrite: true });
+      }
+      placed = true;
+    };
+
+    place(false);
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(track);
+    let cancelled = false;
+    void document.fonts.ready.then(() => {
+      if (!cancelled) place(false);
+    });
+    // Premier appel fait : la prochaine mesure (changement d'acte) s'anime.
+    const sync = () => place(true);
+    track.addEventListener('gd:nav-active', sync);
+    return () => {
+      cancelled = true;
+      tween?.kill();
+      observer.disconnect();
+      track.removeEventListener('gd:nav-active', sync);
+    };
+  }, [locale]);
+
+  useEffect(() => {
+    items.current?.dispatchEvent(new Event('gd:nav-active'));
+  }, [active]);
 
   // La navigation naît à la fin de l'Opening.
   useEffect(() => {
@@ -164,8 +215,9 @@ export function BottomNav({ content, locale }: Props) {
       data-nav-root
       data-lang-open={languageOpen}
     >
-      <div className={styles.navItems}>
-        {TARGETS.map((t) => (
+      <div ref={items} className={styles.navItems}>
+        <span ref={pill} className={styles.pill} aria-hidden="true" />
+        {TARGETS.map((t, index) => (
           <a
             key={t.key}
             className={`${styles.item} ${t.key === 'journey' ? styles.journeyItem : ''} ${t.key === 'expertise' ? styles.expertiseItem : ''}`}
@@ -176,6 +228,7 @@ export function BottomNav({ content, locale }: Props) {
               setLanguageOpen(false);
             }}
           >
+            <span className={styles.num} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <span className={styles.label}>{content.nav[t.key]}</span>
           </a>
         ))}
@@ -183,9 +236,20 @@ export function BottomNav({ content, locale }: Props) {
 
       <div className={styles.storyState} aria-hidden="true">
         <span className={styles.storyIndex}>
-          ACT {String(activeAct + 1).padStart(2, '0')} / {String(acts.length).padStart(2, '0')}
+          <span className={styles.storyWord}>ACT</span>
+          <span className={styles.digits}>
+            <RollText text={String(Math.floor((activeAct + 1) / 10))} order={activeAct} />
+            <RollText text={String((activeAct + 1) % 10)} order={activeAct} />
+          </span>
+          <span className={styles.storyTotal}>/ {String(acts.length).padStart(2, '0')}</span>
         </span>
-        <span className={styles.storyLabel}>{acts[activeAct]?.label}</span>
+        {/* Les libellés empilés fixent la largeur du plus long : rien ne saute, rien n'est tronqué. */}
+        <span className={styles.storyLabel}>
+          {acts.map((act) => (
+            <span key={act.id} className={styles.sizer}>{act.label}</span>
+          ))}
+          <RollText text={acts[activeAct]?.label ?? ''} order={activeAct} />
+        </span>
         <span className={styles.progressTrack}>
           <span ref={progress} className={styles.progressFill} />
         </span>
@@ -203,7 +267,7 @@ export function BottomNav({ content, locale }: Props) {
         onClick={() => setLanguageOpen((open) => !open)}
         onKeyDown={(event) => { if (event.key === 'Escape') setLanguageOpen(false); }}
       >
-        {localeLabels[locale]} <span aria-hidden="true">{languageOpen ? '−' : '+'}</span>
+        {localeLabels[locale]}
       </button>
       <div id="site-languages" className={styles.langs} role="group" aria-label={content.a11y.languageSwitch}>
         {locales.map((l) => (

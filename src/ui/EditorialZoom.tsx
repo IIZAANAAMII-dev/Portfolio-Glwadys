@@ -20,22 +20,17 @@ interface Props {
 export function EditorialZoom({ item, locale, label, sizes }: Props) {
   const root = useRef<HTMLElement>(null);
   const visual = useRef<HTMLDivElement>(null);
-  const lens = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
       const rootEl = root.current;
       const visualEl = visual.current;
-      const lensEl = lens.current;
-      if (!rootEl || !visualEl || !lensEl) return;
+      if (!rootEl || !visualEl) return;
 
       const finePointer = window.matchMedia(MQ.finePointer);
       const reducedMotion = window.matchMedia(MQ.reduced);
       if (!finePointer.matches || reducedMotion.matches) return;
 
-      gsap.set(lensEl, { xPercent: -50, yPercent: -50 });
-      const lensX = gsap.quickTo(lensEl, 'x', { duration: 0.16, ease: 'power3.out' });
-      const lensY = gsap.quickTo(lensEl, 'y', { duration: 0.16, ease: 'power3.out' });
       const visualX = gsap.quickTo(visualEl, 'xPercent', {
         duration: 0.38,
         ease: 'power3.out',
@@ -52,8 +47,6 @@ export function EditorialZoom({ item, locale, label, sizes }: Props) {
         const nx = localX / rect.width - 0.5;
         const ny = localY / rect.height - 0.5;
 
-        lensX(localX);
-        lensY(localY);
         visualX(nx * -4.5);
         visualY(ny * -4.5);
       };
@@ -82,14 +75,11 @@ export function EditorialZoom({ item, locale, label, sizes }: Props) {
   );
 
   return (
-    <figure ref={root} className={styles.zoom} data-active="false" data-cursor="view">
+    <figure ref={root} className={styles.zoom} data-active="false">
       <div className={styles.window}>
         <div ref={visual} className={styles.visual}>
           <Media item={item} locale={locale} sizes={sizes} />
         </div>
-        <span ref={lens} className={styles.lens} aria-hidden="true">
-          <span>+</span>
-        </span>
       </div>
       <figcaption className={`${styles.caption} micro`}>
         <span>Focus</span>

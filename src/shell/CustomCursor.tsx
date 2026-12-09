@@ -2,74 +2,115 @@
 
 import { useRef } from 'react';
 
+import type { Locale } from '@/content/locales';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { MQ } from '@/lib/motion';
 import { SHELL_EVENTS } from '@/lib/scrollControl';
 
 import styles from './CustomCursor.module.css';
+import { initMagnetic } from './magnetic';
 
-type CursorMode = 'default' | 'view' | 'drag' | 'enter' | 'open';
+type CursorMode = 'view' | 'drag' | 'link' | 'open';
 
-const MODES = new Set<CursorMode>(['default', 'view', 'drag', 'enter', 'open']);
+/** Vocabulaire du curseur : un verbe par mode, dans les trois langues. */
+const VERBS: Record<CursorMode, Record<Locale, string>> = {
+  view: { fr: 'Voir', en: 'View', ko: '보기' },
+  drag: { fr: 'Glisser', en: 'Drag', ko: '드래그' },
+  link: { fr: 'Lire', en: 'Read', ko: '읽기' },
+  open: { fr: 'Ouvrir', en: 'Open', ko: '열기' },
+};
 
-function modeFor(target: EventTarget | null): CursorMode {
-  if (!(target instanceof Element)) return 'default';
+const isMode = (value: string | undefined): value is CursorMode =>
+  value !== undefined && value in VERBS;
 
-  const interactive = target.closest<HTMLElement>('[data-cursor], a[href], button, [role="button"]');
-  if (!interactive) return 'default';
+interface Target {
+  mode: CursorMode;
+  label: string;
+}
 
-  const explicit = interactive.dataset.cursor as CursorMode | undefined;
-  if (explicit && MODES.has(explicit)) return explicit;
+function localeOf(): Locale {
+  const lang = document.documentElement.lang.slice(0, 2);
+  return lang === 'en' || lang === 'ko' ? lang : 'fr';
+}
 
-  if (interactive instanceof HTMLAnchorElement) {
-    const href = interactive.getAttribute('href') ?? '';
-    const external = href.startsWith('mailto:') || href.startsWith('tel:') || interactive.target === '_blank';
-    return external ? 'open' : 'enter';
-  }
-
-  return 'enter';
+/** Seuls les éléments qui portent `data-cursor` parlent : ailleurs, curseur natif. */
+function targetFor(element: Element | null): Target | null {
+  const host = element?.closest<HTMLElement>('[data-cursor]');
+  if (!host || !isMode(host.dataset.cursor)) return null;
+  const mode = host.dataset.cursor;
+  return { mode, label: host.dataset.cursorLabel?.trim() || VERBS[mode][localeOf()] };
 }
 
 /**
- * Curseur éditorial : un point précis et un viseur carré contextuel.
- * Il n'existe que sur pointeur fin, après l'Opening, et reste entièrement
- * décoratif pour les technologies d'assistance.
+ * Curseur éditorial : au repos le curseur natif ; au-dessus d'un
+ * `[data-cursor]` il se remplace par un viseur à repères d'angle qui grandit
+ * et laisse rouler un verbe sous un masque d'une ligne. Une seule écriture de
+ * position par image (ticker GSAP). Absent au toucher et en mouvement réduit.
+ * Entièrement décoratif pour les technologies d'assistance.
  */
 export function CustomCursor() {
   const root = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLSpanElement>(null);
-  const dot = useRef<HTMLSpanElement>(null);
+  const mover = useRef<HTMLSpanElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
       const rootEl = root.current;
-      const ringEl = ring.current;
-      const dotEl = dot.current;
-      if (!rootEl || !ringEl || !dotEl) return;
+      const moverEl = mover.current;
+      const wordEl = word.current;
+      if (!rootEl || !moverEl || !wordEl) return;
 
       const html = document.documentElement;
       const finePointer = window.matchMedia(MQ.finePointer);
       const reducedMotion = window.matchMedia(MQ.reduced);
       let enabled = false;
-      let currentMode: CursorMode = 'default';
+      let target: Target | null = null;
+      let px = -100;
+      let py = -100;
+      let dirty = false;
+      let scrollRaf = 0;
 
-      gsap.set([ringEl, dotEl], { xPercent: -50, yPercent: -50 });
-      const ringX = gsap.quickTo(ringEl, 'x', { duration: 0.18, ease: 'power3.out' });
-      const ringY = gsap.quickTo(ringEl, 'y', { duration: 0.18, ease: 'power3.out' });
-      const dotX = gsap.quickTo(dotEl, 'x', { duration: 0.08, ease: 'power2.out' });
-      const dotY = gsap.quickTo(dotEl, 'y', { duration: 0.08, ease: 'power2.out' });
+      gsap.set(moverEl, { xPercent: -50, yPercent: -50 });
+      const moveX = gsap.quickTo(moverEl, 'x', { duration: 0.12, ease: 'power3.out' });
+      const moveY = gsap.quickTo(moverEl, 'y', { duration: 0.12, ease: 'power3.out' });
+
+      // Une écriture par image, quel que soit le nombre d'événements pointermove.
+      const tick = () => {
+        if (!dirty) return;
+        dirty = false;
+        moveX(px);
+        moveY(py);
+      };
+
+      const roll = (next: Target) => {
+        wordEl.textContent = next.label;
+        gsap.fromTo(
+          wordEl,
+          { yPercent: 110 },
+          { yPercent: 0, duration: 0.35, ease: 'expo.out', overwrite: true },
+        );
+      };
+
+      const apply = (next: Target | null) => {
+        if (next?.mode === target?.mode && next?.label === target?.label) return;
+        target = next;
+        if (!next) {
+          rootEl.dataset.active = 'false';
+          return;
+        }
+        rootEl.dataset.mode = next.mode;
+        rootEl.dataset.active = 'true';
+        roll(next);
+      };
 
       const hide = () => {
-        rootEl.dataset.visible = 'false';
         rootEl.dataset.pressed = 'false';
+        apply(null);
       };
 
       const syncAvailability = () => {
         enabled =
-          finePointer.matches &&
-          !reducedMotion.matches &&
-          html.dataset.shellReady === 'true';
-
+          finePointer.matches && !reducedMotion.matches && html.dataset.shellReady === 'true';
         if (enabled) html.dataset.customCursor = 'true';
         else {
           delete html.dataset.customCursor;
@@ -77,54 +118,57 @@ export function CustomCursor() {
         }
       };
 
-      const updateMode = (target: EventTarget | null) => {
-        const nextMode = modeFor(target);
-        if (nextMode === currentMode) return;
-        currentMode = nextMode;
-        rootEl.dataset.mode = nextMode;
-      };
-
       const onPointerMove = (event: PointerEvent) => {
         if (!enabled || event.pointerType === 'touch') return;
-        ringX(event.clientX);
-        ringY(event.clientY);
-        dotX(event.clientX);
-        dotY(event.clientY);
-        updateMode(event.target);
-        rootEl.dataset.visible = 'true';
+        px = event.clientX;
+        py = event.clientY;
+        dirty = true;
+        apply(targetFor(event.target instanceof Element ? event.target : null));
+      };
+
+      // Les cibles défilent sous un pointeur immobile : on réévalue, une fois par image.
+      const onScroll = () => {
+        if (!enabled || scrollRaf || px < 0) return;
+        scrollRaf = window.requestAnimationFrame(() => {
+          scrollRaf = 0;
+          apply(targetFor(document.elementFromPoint(px, py)));
+        });
       };
 
       const onPointerDown = (event: PointerEvent) => {
         if (!enabled || event.pointerType === 'touch') return;
         rootEl.dataset.pressed = 'true';
       };
-
       const onPointerUp = () => {
         rootEl.dataset.pressed = 'false';
       };
-
       const onPointerOut = (event: PointerEvent) => {
         if (!event.relatedTarget) hide();
       };
 
-      const onReady = () => syncAvailability();
-
       syncAvailability();
-      document.addEventListener(SHELL_EVENTS.ready, onReady);
+      gsap.ticker.add(tick);
+      const stopMagnetic = initMagnetic();
+      document.addEventListener(SHELL_EVENTS.ready, syncAvailability);
       document.addEventListener('pointermove', onPointerMove, { passive: true });
       document.addEventListener('pointerdown', onPointerDown, { passive: true });
       document.addEventListener('pointerup', onPointerUp, { passive: true });
       document.addEventListener('pointerout', onPointerOut, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('blur', hide);
       finePointer.addEventListener('change', syncAvailability);
       reducedMotion.addEventListener('change', syncAvailability);
 
       return () => {
-        document.removeEventListener(SHELL_EVENTS.ready, onReady);
+        gsap.ticker.remove(tick);
+        stopMagnetic();
+        window.cancelAnimationFrame(scrollRaf);
+        document.removeEventListener(SHELL_EVENTS.ready, syncAvailability);
         document.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('pointerup', onPointerUp);
         document.removeEventListener('pointerout', onPointerOut);
+        window.removeEventListener('scroll', onScroll);
         window.removeEventListener('blur', hide);
         finePointer.removeEventListener('change', syncAvailability);
         reducedMotion.removeEventListener('change', syncAvailability);
@@ -135,21 +179,13 @@ export function CustomCursor() {
   );
 
   return (
-    <div
-      ref={root}
-      className={styles.cursor}
-      data-mode="default"
-      data-visible="false"
-      data-pressed="false"
-      aria-hidden="true"
-    >
-      <span ref={ring} className={styles.ringMover}>
+    <div ref={root} className={styles.cursor} data-active="false" data-pressed="false" aria-hidden="true">
+      <span ref={mover} className={styles.mover}>
         <span className={styles.ring}>
-          <span className={styles.glyph} />
+          <span className={styles.mask}>
+            <span ref={word} className={styles.word} />
+          </span>
         </span>
-      </span>
-      <span ref={dot} className={styles.dotMover}>
-        <span className={styles.dot} />
       </span>
     </div>
   );

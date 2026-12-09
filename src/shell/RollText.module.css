@@ -1,0 +1,18 @@
+/* Masque d'une ligne : la bande empile les états, un seul reste visible. */
+.mask {
+  display: block;
+  grid-area: 1 / 1;
+  overflow: hidden;
+  overflow: clip;
+  line-height: 1.25;
+}
+
+.strip {
+  display: grid;
+  will-change: transform;
+}
+
+.strip > span {
+  display: block;
+  white-space: nowrap;
+}
